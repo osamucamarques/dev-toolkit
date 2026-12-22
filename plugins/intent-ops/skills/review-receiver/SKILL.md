@@ -2,10 +2,9 @@
 name: review-receiver
 description: 'Handle incoming code review feedback with technical rigor. Use when receiving review feedback — "address this review", "fix these review comments", "respond to the reviewer". Requires verification before implementing and technical pushback when feedback is wrong.'
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Review Receiver Skill
@@ -132,6 +131,12 @@ For each item:
 - Run relevant tests after each fix
 - Verify no regressions before moving to the next item
 
+After all items are implemented, verify only the addressed items: for each one, the evidence
+that it is resolved (`path:line` and the test that covers it). Do not request a fresh full
+review. A new review comment is worth acting on only if it rests on one of the five grounds
+(a specific execution path; a violated rule or invariant; an inconsistent contract; a
+reproducible failure; a demonstrable structural flaw that allows relevant incorrect behavior).
+
 **For GitHub PR inline comments:** Reply in the thread, not as a top-level PR comment:
 ```bash
 gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies \
@@ -147,6 +152,8 @@ gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies \
 - **Technical rigor over social comfort.** Pushback is correct when technically justified.
 - **No performative agreement.** The HARD-GATE is unconditional.
 - **Corrections are factual.** State the finding and move on. No apologies.
+- **Converge.** Re-verify what you changed, not everything. A theoretical possibility is not
+  a review item.
 
 ---
 

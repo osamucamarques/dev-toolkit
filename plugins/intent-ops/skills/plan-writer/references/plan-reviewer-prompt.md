@@ -27,8 +27,9 @@ Task tool (general-purpose):
 
     ## The standard you are applying
 
-    Every task will be handed to a fresh subagent with no access to this conversation.
-    Ask of each task: **could that subagent finish it using only the task text?** If it
+    Every task may be executed by an engineer — or a fresh subagent handed one slice — with no
+    access to this conversation. Ask of each task: **could they finish it using only the plan
+    text?** If it
     would have to guess a type name, invent a file path, or decide for itself what
     "handle errors properly" means, the task is not ready.
 
@@ -64,6 +65,20 @@ Task tool (general-purpose):
     Also check the **Files** block of each task: created paths must be exact, modified
     paths should carry line ranges, and the test path must correspond to the file under
     test.
+
+    ## Pass 1b — slice mechanics
+
+    Tasks are grouped into `## Slice N` sections. Each slice must carry:
+
+    | Element | Must contain |
+    |---------|--------------|
+    | Delivers | The spec AC ids this slice makes true end to end |
+    | Definition of Done | The end-to-end test's name and path, the task that writes it, its assertion on an observable outcome at the entry point, the exact run command, and the expected output |
+
+    Flag as blocking: a task outside any slice; a slice with no Definition of Done or no run
+    command; a horizontal slice (one that covers a single layer — "all migrations", "all
+    repositories" — and cannot be proven from an entry point on its own); a DoD test that no
+    task in the slice writes; an AC delivered by no slice or by more than one.
 
     ## Pass 2 — cross-task coherence
 
@@ -108,7 +123,8 @@ Task tool (general-purpose):
     **Blocking** — would stop or misdirect an implementer: a missing verification step, a
     collapsed test/run-it pair, a missing Intent, tier, AC list, or Contract, an unsettled
     architecture decision, a placeholder (`TBD`, `TODO`, `implement later`, bare `...`), an
-    unresolvable reference, a signature conflict, an uncovered requirement or AC, scope
+    unresolvable reference, a signature conflict, an uncovered requirement or AC, a
+    horizontal slice or a slice without a Definition of Done, scope
     the spec does not authorize, a claim about existing code with nothing behind it, or an
     unverified belief written as fact instead of recorded in the Assumptions table.
 

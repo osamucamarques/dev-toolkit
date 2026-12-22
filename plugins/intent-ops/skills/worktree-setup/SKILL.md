@@ -2,12 +2,11 @@
 name: worktree-setup
 description: 'Set up an isolated git workspace before feature implementation. Use when starting work that needs branch isolation — plan-executor and task-runner will prompt you to run this before dispatching any work. Not when already in an isolated worktree.'
 license: MIT
-disable-model-invocation: true
 derived_from: 'obra/superpowers — using-git-worktrees'
 source_url: 'https://github.com/obra/superpowers/blob/main/skills/using-git-worktrees/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Worktree Setup Skill
@@ -32,7 +31,7 @@ Never fight the harness.
 | Signal phrase | Example |
 |---------------|---------|
 | Explicit setup | "set up a worktree", "create an isolated workspace" |
-| Suggested handoff | `intent-ops:plan-executor` or `intent-ops:task-runner` will suggest running this before execution — model-invocation is disabled, so run it via `/intent-ops:worktree-setup` |
+| Chained handoff | `intent-ops:plan-executor` and `intent-ops:task-runner` invoke this before execution; Phase 0 still asks the user for consent before creating anything |
 
 **Do not activate** when already confirmed to be in an isolated worktree (Phase 0 will detect this).
 

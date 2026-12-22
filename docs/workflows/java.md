@@ -9,7 +9,7 @@ End-to-end workflow for Java/Spring Boot projects using the dev-toolkit plugin s
 | Plugin | Purpose |
 |--------|---------|
 | [`project-setup`](../../plugins/project-setup/) | Codebase mapping, CLAUDE.md initialization, conventional commits |
-| [`java-code-standards`](../../plugins/java-code-standards/) | ICP enforcement, coupling analysis, JaCoCo coverage generation |
+| [`java-code-standards`](../../plugins/java-code-standards/) | Per-change design check, ICP enforcement, coupling analysis, JaCoCo coverage generation |
 | [`intent-ops`](../../plugins/intent-ops/) | Spec → Plan → Execute → Ship pipeline |
 
 ---
@@ -74,7 +74,7 @@ After `/claude-init` completes, restart the session. The new `CLAUDE.md`, rules,
 
 ## Phase 1 — Implementing a User Story *(repeat per story)*
 
-> **Invoke `intent-ops` skills by slash command.** Every skill in this pipeline is user-invoked only (`disable-model-invocation`), so natural-language phrases like "spec this out" will **not** trigger them — you must call `/intent-ops:<skill>`. Each skill hands off to the next by telling you which command to run. Pass the Jira key or a plain description as arguments after the command.
+> **Invoke `intent-ops` skills by slash command or in plain words.** The skills are model-invocable: "spec this out", "write the plan", "execute the plan" trigger them, and each skill chains to the next with the Skill tool once you approve the handoff. Every approval gate stays — spec, plan, workspace isolation, executor choice, and integration option are always yours. Pass the Jira key or a plain description as arguments when using the command.
 
 ### Step 1: Write the Spec
 
@@ -118,7 +118,7 @@ After spec approval, run `plan-writer` with the saved spec path:
 - Runs an architecture interview (one question at a time) for anything the codebase didn't resolve
 - Proposes the file structure (every file mapped to a single responsibility)
 - Settles the architecture decisions (invariant ownership, dependency direction, contract shapes, failure boundaries) before decomposing into tasks
-- Produces a `PLAN.md` decomposed into behavior-sized test-first tasks — each with an intent, a test-first tier, exact file paths, fixed contracts, the acceptance criteria it covers, and expected test output
+- Produces a `PLAN.md` decomposed into vertical slices — each proven by an end-to-end Definition of Done test — of behavior-sized test-first tasks, each with an intent, a test-first tier, exact file paths, fixed contracts, the acceptance criteria it covers, and expected test output
 - **Hard-gate:** no execution until you explicitly approve the plan
 
 Optionally, Claude will offer to create the plan tasks as Jira subtasks.
@@ -127,42 +127,49 @@ Optionally, Claude will offer to create the plan tasks as Jira subtasks.
 
 After plan approval, choose your execution mode:
 
-**Task Runner (recommended — higher quality):**
-
-```
-/intent-ops:task-runner
-```
-
-`intent-ops:task-runner` dispatches a fresh subagent per task:
-1. **Implementer subagent** — executes the task following `tdd-guide` (test → verify RED → implement → verify GREEN → refactor), at the step size set by the task's test-first tier
-2. **Spec compliance review** — verifies the implementation matches the spec before advancing
-3. **Code quality review** — checks ICP limits, coupling, and code quality
-4. Repeats until both reviews pass, then advances to the next task
-
-Java code quality is enforced automatically on every task via the `java-code-standards` trio:
-- `coding-guidelines` — simplicity, surgical changes, no speculation
-- `cognitive-driven-development` — ICP ≤ 7 per class; Abstraction Gate before any extraction
-- `coupling-analysis` — strength × distance × volatility classification
-
-After all tasks pass, a final review runs across the full implementation.
-
-**Inline Execution (single session, no subagents):**
+**Single loop (recommended):**
 
 ```
 /intent-ops:plan-executor
 ```
 
-`intent-ops:plan-executor` runs the same red-green cycle in the current session. Use this when subagents are unavailable or you prefer full visibility.
+`intent-ops:plan-executor` runs the whole plan in the current session, slice by slice, so the decisions, failed attempts, and conventions found along the way stay in one window:
+1. Per task: write the test → verify RED (right reason) → implement → verify GREEN, at the step size set by the task's test-first tier; commit; tick the task in PLAN.md; update `HANDOFF.md`
+2. Per slice: run the slice's **Definition of Done** end-to-end test and read the output before ticking the slice
+3. After a compaction, resumes from `HANDOFF.md`, the PLAN.md checkboxes, and the commits — not from the summary
+4. At the end, a **mandatory independent AC verifier** (fresh subagent, no session history) checks every spec acceptance criterion and returns the proof or the gap; gaps are fixed and re-verified (3-round cap)
+
+**Subagent per slice:**
+
+```
+/intent-ops:task-runner
+```
+
+`intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
+
+Java code quality is enforced on every slice via the `java-code-standards` code skills:
+- `coding-guidelines` — simplicity, surgical changes, no speculation
+- `pragmatic-design` — design check: one home per rule, deep modules, reversibility, named refactorings; untouched smells are reported, not fixed
+- `cognitive-driven-development` — ICP ≤ 7 per class; Abstraction Gate before any extraction
+- `coupling-analysis` — strength × distance × volatility classification
 
 ### Step 4: Generate Coverage
 
-After each task (or at the end):
+After each slice (or at the end):
 
 ```
 Complete coverage for the changes
 ```
 
-`java-code-standards:coverage-driven-test-generation` reads the JaCoCo XML report, identifies missed branches and partially-covered lines, and generates JUnit 5 + Mockito tests using MC/DC strategy to close the gaps. No production code changes.
+`java-code-standards:coverage-driven-test-generation` reuses the JaCoCo XML report when no source changed since it was written (otherwise regenerates it), identifies missed branches and partially-covered lines, and generates JUnit 5 + Mockito tests using MC/DC with boundary values to close the gaps — real objects for application code, mocks only for infrastructure, stubs configured with the real arguments (no `any()`). No production code changes.
+
+### Step 4b (optional): Review the Flow End to End
+
+```
+/intent-ops:flow-reviewer
+```
+
+`intent-ops:flow-reviewer` reviews the feature as one flow: a read-only review first, then you choose which findings to fix, then it fixes the root causes and shows the real test output.
 
 ### Step 5: Commit
 
@@ -222,8 +229,9 @@ Update the docs for the new TenantService
 | Write a spec (Jira key optional) | `/intent-ops:spec-writer PROJ-1234` |
 | Write spec from existing code | `/intent-ops:retro-spec PROJ-1234` |
 | Write the implementation plan | `/intent-ops:plan-writer <spec-path>` |
-| Execute with subagents (recommended) | `/intent-ops:task-runner` |
-| Execute inline | `/intent-ops:plan-executor` |
+| Execute the plan (single loop, recommended) | `/intent-ops:plan-executor` |
+| Execute with one subagent per slice | `/intent-ops:task-runner` |
+| Review a flow end to end | `/intent-ops:flow-reviewer` |
 | Generate test coverage | `Complete coverage for the changes` |
 | Commit with Jira prefix | `/commit` |
 | Ship / create PR | `/intent-ops:branch-shipper` |
@@ -246,13 +254,16 @@ Feature intent (plain description — or an optional Jira ticket)
     SPEC.md
     └── plan-writer ──────────────────────────────► PLAN.md
             └── (existing plan detected → revise/rewrite/view)
-            └── task-runner (or plan-executor)
+            └── plan-executor (or task-runner per slice)
                     ├── worktree-setup      (isolation)
                     ├── tdd-guide           (observed red → green → refactor, tiered)
                     ├── coding-guidelines   (DoD checklist)
+                    ├── pragmatic-design    (design check, Design notes)
                     ├── cognitive-driven-development  (ICP ≤ 7)
                     ├── coupling-analysis   (dependency balance)
                     ├── code-reviewer       (spec + quality gates)
+                    ├── AC verifier         (mandatory, independent)
+                    ├── flow-reviewer       (optional end-to-end flow review)
                     └── branch-shipper ───► PR / merge
                             └── review-receiver  (feedback loop)
 ```

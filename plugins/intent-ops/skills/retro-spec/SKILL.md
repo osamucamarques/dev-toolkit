@@ -2,10 +2,9 @@
 name: retro-spec
 description: 'Write a formal SPEC.md from existing code for retroactive documentation or validation. Use when implementation already exists and a spec is needed — "retro spec", "reverse spec", "spec from existing code", "we already built this", or starting from a Jira key with code already on the branch. Not for new features — use intent-ops:spec-writer instead.'
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Retro Spec Skill
@@ -292,23 +291,22 @@ provided. When creating the Confluence page (if accepted), add a note: "Spec wri
 
 ### Phase 8 — Next Steps
 
-After the spec is saved, offer options based on the alignment assessment. `intent-ops:plan-writer`
-has model-invocation disabled, so any option that leads there is something the user runs
-themselves, not something this skill invokes:
+After the spec is saved, offer options based on the alignment assessment. Any option that
+leads to `intent-ops:plan-writer` is invoked with the Skill tool once the user picks it:
 
 **If no gaps were found:**
 > "Spec saved. The code fully aligns with the spec. Options:
-> 1. **Plan review** — run `/intent-ops:plan-writer` to produce a plan retroactively (useful for documentation).
+> 1. **Plan review** — invoke `intent-ops:plan-writer` to produce a plan retroactively (useful for documentation).
 > 2. **Done** — no further action needed."
 
 **If gaps were found:**
 > "Spec saved with [N] gaps noted in Section 13. Options:
-> 1. **Fix gaps** — run `/intent-ops:plan-writer` to produce a plan for the gap fixes only.
+> 1. **Fix gaps** — invoke `intent-ops:plan-writer` to produce a plan for the gap fixes only.
 > 2. **Accept gaps** — mark them as known deviations and close.
 > 3. **Relax spec** — remove the gap requirements from the spec and save the updated version."
 
-Wait for the user's choice. If they pick a plan-writer option, point them at the command —
-do not attempt to invoke `plan-writer` yourself.
+Wait for the user's choice. If they pick a plan-writer option, invoke `intent-ops:plan-writer`
+with the spec path; never invoke it before the user has chosen.
 
 ---
 

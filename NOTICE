@@ -88,6 +88,10 @@ skills that use it:
     Cognitive-Driven Development (ICP) — cognitive-driven-development
     "Balancing Coupling in Software Design", Vlad Khononov — coupling-analysis
     Design Patterns (Gamma, Helm, Johnson, Vlissides) — gof-design-patterns.md
+    "The Pragmatic Programmer", Andrew Hunt and David Thomas — pragmatic-design
+    "A Philosophy of Software Design", John Ousterhout — pragmatic-design
+    "Refactoring", Martin Fowler — pragmatic-design
+    "Clean Code", Robert C. Martin — pragmatic-design
 
 
 4. elb-pr/claudikins-kernel — MIT (structural influence, no copied text)
@@ -123,6 +127,44 @@ The MIT notice is reproduced below:
     MIT License
 
     Copyright (c) 2026 elb-pr
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+
+
+5. wondelai/skills — MIT
+------------------------
+
+The `pragmatic-design` skill is adapted from four skills in the Wondel.ai skills catalog
+(https://github.com/wondelai/skills). The text was rewritten and merged into one skill; the
+selection of principles and the smell-to-refactoring organization follow the upstream skills.
+
+    java-code-standards/skills/pragmatic-design/SKILL.md
+    java-code-standards/skills/pragmatic-design/references/smell-map.md
+        <- pragmatic-programmer/, software-design-philosophy/, refactoring-patterns/,
+           clean-code/  (five principles and three smell rows only)
+
+The MIT notice is reproduced below:
+
+    MIT License
+
+    Copyright (c) 2025 Wondel.ai sp. z o.o.
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal

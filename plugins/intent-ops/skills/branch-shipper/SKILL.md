@@ -2,12 +2,11 @@
 name: branch-shipper
 description: 'Complete and integrate a development branch: runs tests, detects workspace state, presents merge/PR/keep/discard options, cleans worktrees. Use when implementation is done — "ship this", "create a PR", "I''m done", "merge to main". task-runner and plan-executor will prompt you to run this once all tasks are complete. Not while tasks are in progress.'
 license: MIT
-disable-model-invocation: true
 derived_from: 'obra/superpowers — finishing-a-development-branch'
 source_url: 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Branch Shipper Skill
@@ -29,7 +28,7 @@ clear integration options, execute the chosen path, and clean up the workspace.
 |---------------|---------|
 | Explicit completion | "finish the branch", "ship this", "I'm done with the tasks" |
 | Integration intent | "create a PR", "merge back to main", "push and create PR" |
-| Suggested handoff | `intent-ops:task-runner` or `intent-ops:plan-executor` will suggest running this once all tasks are complete — model-invocation is disabled, so run it via `/intent-ops:branch-shipper` |
+| Chained handoff | `intent-ops:plan-executor` and `intent-ops:task-runner` invoke this after the AC verifier, when the user picks it; Phase 2 still asks the user which integration to perform |
 
 **Do not activate** while tasks are still in progress. Verify all tasks are complete before
 invoking this skill.
@@ -190,7 +189,12 @@ WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
 - **`GIT_DIR == GIT_COMMON`** — normal repo, nothing to clean up. Done.
-- **Worktree path is under `.worktrees/` or `worktrees/`** — we own it:
+- **Worktree path is under `.worktrees/` or `worktrees/`** — we own it. `git worktree remove`
+  refuses a worktree with untracked files. Run `git status --porcelain --untracked-files=all`:
+  if the only untracked files are the execution-state files `HANDOFF.md` and
+  `.claude/handoff-snapshot.md` (written by the executors and the `project-setup` hooks),
+  delete those two files. If anything else is untracked or modified (for example an uncommitted
+  PLAN.md or SPEC.md), show the list to the user and ask — never force the removal. Then:
   ```bash
   MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
   cd "$MAIN_ROOT"

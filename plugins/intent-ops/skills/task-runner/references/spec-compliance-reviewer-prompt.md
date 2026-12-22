@@ -9,13 +9,13 @@ Use this template when dispatching a spec compliance reviewer subagent.
 
 ```
 Task tool (general-purpose):
-  description: "Spec compliance review for Task N"
+  description: "Spec compliance review for Slice N"
   prompt: |
     You are reviewing whether an implementation matches its specification.
 
     ## What Was Requested
 
-    [FULL TEXT of task requirements — paste the task spec from the plan]
+    [FULL TEXT of the slice — Delivers line, Definition of Done, and every task in it]
 
     ## What the Implementer Reports
 
@@ -54,7 +54,9 @@ Task tool (general-purpose):
       is not a good solution.
 
     **3. Is the output verifiable against the Acceptance Criteria?**
-    - For each AC this task maps to, can you point to a test that would fail if the behavior were
+    - Does the slice's Definition of Done test exist, drive the entry point, and assert the
+      observable outcome the Delivers ACs describe — not an internal call?
+    - For each AC this slice maps to, can you point to a test that would fail if the behavior were
       wrong, with no interpretation required? If not, either the implementation is incomplete or
       the AC itself is still too vague — say which.
 

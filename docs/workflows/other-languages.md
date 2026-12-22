@@ -82,7 +82,7 @@ Restart the session once after setup. Rules and skills become active.
 
 ## Phase 1 — Implementing a User Story *(repeat per story)*
 
-> **Invoke `intent-ops` skills by slash command.** Every skill in this pipeline is user-invoked only (`disable-model-invocation`), so natural-language phrases like "spec this out" will **not** trigger them — you must call `/intent-ops:<skill>`. Each skill hands off to the next by telling you which command to run. Pass the Jira key or a plain description as arguments after the command.
+> **Invoke `intent-ops` skills by slash command or in plain words.** The skills are model-invocable: "spec this out", "write the plan", "execute the plan" trigger them, and each skill chains to the next with the Skill tool once you approve the handoff. Every approval gate stays — spec, plan, workspace isolation, executor choice, and integration option are always yours. Pass the Jira key or a plain description as arguments when using the command.
 
 ### Step 1: Write the Spec
 
@@ -123,33 +123,38 @@ After spec approval, run `plan-writer` with the saved spec path:
 - **Phase 0.7:** reads the codebase before asking any questions — only asks the user what the code cannot answer
 - Runs an architecture interview for anything the codebase didn't resolve
 - Proposes the file structure (one responsibility per file)
-- Produces a `PLAN.md` decomposed into behavior-sized test-first tasks with exact file paths, fixed contracts, and per-task acceptance criteria
+- Produces a `PLAN.md` decomposed into vertical slices — each proven by an end-to-end Definition of Done test — of behavior-sized test-first tasks with exact file paths, fixed contracts, and per-task acceptance criteria
 - **Hard-gate:** no execution until you explicitly approve the plan
 
 ### Step 3: Execute
 
-**Task Runner (recommended):**
-
-```
-/intent-ops:task-runner
-```
-
-For each task, `intent-ops:task-runner`:
-1. Dispatches a fresh **implementer subagent** following `tdd-guide`:
-   - Write the test → verify RED (right reason) → implement the behavior → verify GREEN → refactor, at the step size set by the task's test-first tier
-   - Test commands auto-detected: `pytest`, `npm test`, `go test ./...`, `cargo test`
-2. Runs **spec compliance review** — verifies the task output matches the spec
-3. Runs **code quality review** — checks design, edge cases, and correctness
-4. Re-dispatches with specific fix instructions if either review fails
-5. Advances to the next task only when both reviews pass
-
-**Inline Execution (no subagents):**
+**Single loop (recommended):**
 
 ```
 /intent-ops:plan-executor
 ```
 
-`intent-ops:plan-executor` runs the same red-green cycle in the current session. Use when subagents are unavailable.
+`intent-ops:plan-executor` runs the whole plan in the current session, slice by slice, so the decisions, failed attempts, and conventions found along the way stay in one window:
+1. Per task: write the test → verify RED (right reason) → implement → verify GREEN, at the step size set by the task's test-first tier (test commands auto-detected: `pytest`, `npm test`, `go test ./...`, `cargo test`); commit; tick the task in PLAN.md; update `HANDOFF.md`
+2. Per slice: run the slice's **Definition of Done** end-to-end test and read the output before ticking the slice
+3. After a compaction, resumes from `HANDOFF.md`, the PLAN.md checkboxes, and the commits — not from the summary
+4. At the end, a **mandatory independent AC verifier** (fresh subagent, no session history) checks every spec acceptance criterion and returns the proof or the gap; gaps are fixed and re-verified (3-round cap)
+
+**Subagent per slice:**
+
+```
+/intent-ops:task-runner
+```
+
+`intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
+
+### Step 3b (optional): Review the Flow End to End
+
+```
+/intent-ops:flow-reviewer
+```
+
+`intent-ops:flow-reviewer` reviews the feature as one flow: a read-only review first, then you choose which findings to fix, then it fixes the root causes and shows the real test output.
 
 ### Step 4: Commit
 
@@ -238,6 +243,7 @@ Update the docs for the new UserService
 | Write the implementation plan | `/intent-ops:plan-writer <spec-path>` |
 | Execute with subagents (recommended) | `/intent-ops:task-runner` |
 | Execute inline | `/intent-ops:plan-executor` |
+| Review a flow end to end | `/intent-ops:flow-reviewer` |
 | Commit with Jira prefix | `/commit` |
 | Ship / create PR | `/intent-ops:branch-shipper` |
 | Address review comments | `/intent-ops:review-receiver` |
@@ -258,10 +264,12 @@ Feature intent (plain description — or an optional Jira ticket)
     │
     SPEC.md
     └── plan-writer ──────────────────────────────► PLAN.md
-            └── task-runner (or plan-executor)
+            └── plan-executor (or task-runner per slice)
                     ├── worktree-setup      (isolation)
                     ├── tdd-guide           (observed red → green → refactor, tiered)
                     ├── code-reviewer       (spec compliance + quality gates)
+                    ├── AC verifier         (mandatory, independent)
+                    ├── flow-reviewer       (optional end-to-end flow review)
                     └── branch-shipper ───► PR / merge
                             └── review-receiver  (feedback loop)
 ```

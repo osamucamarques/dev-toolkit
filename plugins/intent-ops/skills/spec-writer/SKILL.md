@@ -2,10 +2,9 @@
 name: spec-writer
 description: 'Write a formal SPEC.md from an intent to plan before coding. Use when a user wants a spec — "spec this out", "write the spec", "plan before we code". A Jira issue key (e.g. PROJ-1234) or Atlassian URL is an optional context source, not a requirement — the skill works from a plain description too. Also for decomposing complex features into bounded-context specs. Not for implementation, bug fixes, or post-approval planning.'
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Samuel Marques
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Spec Driven Creator Skill
@@ -407,14 +406,14 @@ and go straight to Phase 8.**
 
 ### Phase 8 — Transition to Implementation Planning
 
-`intent-ops:plan-writer` has model-invocation disabled — it must be run by the user, not
-called by this skill. After the spec is saved, stop and suggest it:
+After the spec is saved, ask:
 
-> "Spec saved to `docs/specs/<filename>.md`. Run `/intent-ops:plan-writer` with this spec path
-> to create the implementation plan (include the Jira issue key `<KEY>` if one is linked)."
+> "Spec saved to `docs/specs/<filename>.md`. Shall I start the implementation plan with
+> `intent-ops:plan-writer` now?"
 
-Do NOT proceed to any other skill or take any implementation action — `plan-writer`, run by the
-user, is the only valid next step after spec approval.
+On the user's yes, invoke `intent-ops:plan-writer` with the Skill tool, passing the spec path
+and the Jira issue key (if one is linked). Do NOT proceed to any other skill or take any
+implementation action — `plan-writer` is the only valid next step after spec approval.
 
 ---
 

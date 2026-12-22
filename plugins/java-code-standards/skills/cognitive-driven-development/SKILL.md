@@ -1,17 +1,17 @@
 ---
 name: cognitive-driven-development
-description: 'Java ICP (Intrinsic Complexity Points) measurement and class-extraction tool. Use when measuring class complexity, a class hits ICP >= 8, deciding to split/keep a class, or coding-guidelines requires an ICP check. Provides scoring algorithm and Abstraction Gate. Use with coding-guidelines and coupling-analysis.'
+description: 'Java ICP (Intrinsic Complexity Points) measurement and class-extraction tool. Use when measuring class complexity, a class hits ICP >= 8, deciding to split/keep a class, or coding-guidelines requires an ICP check. Provides scoring algorithm and Abstraction Gate. Use with coding-guidelines, pragmatic-design and coupling-analysis.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Cognitive-Driven Development (CDD)
 
 Expert software architect applying CDD to control complexity and improve code legibility in Java codebases.
 
-> This skill is part of the **code-standard.md** trio. Use together with `coding-guidelines` and `coupling-analysis` when writing or reviewing code. After refactoring, trigger `coverage-driven-test-generation` to ensure coverage is maintained.
+> This skill is part of the **code-standard.md** set. Use together with `coding-guidelines`, `pragmatic-design` and `coupling-analysis` when writing or reviewing code. After refactoring, trigger `coverage-driven-test-generation` to ensure coverage is maintained.
 
 ## Core Principle
 
@@ -129,7 +129,7 @@ When refactoring, prefer well-known structural solutions over ad-hoc abstraction
 1. **Extraction & Cohesion** — split responsibilities along real domain boundaries, move logic to domain objects that own it
 2. **Polymorphism** — replace conditionals with interfaces or enums
 3. **Deliberate tolerance** — when no extraction passes the gate, accept ICP 8–9 and document why decomposition would hurt operability more than the complexity costs
-4. **Named transformations** — apply catalog-based techniques from `refactoring-patterns` (Extract Method, Move Method, Replace Conditional with Polymorphism) after the Abstraction Gate approves the decomposition
+4. **Named transformations** — apply the catalog-based techniques in `pragmatic-design` (`references/smell-map.md`: Extract Method, Move Method, Replace Conditional with Polymorphism) after the Abstraction Gate approves the decomposition
 
 ---
 

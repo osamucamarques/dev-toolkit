@@ -1,13 +1,12 @@
 ---
 name: plan-writer
-description: 'Write a formal PLAN.md from an approved SPEC.md. Use when the user wants an implementation plan — "write the plan", "plan this out", "plan the implementation". Decomposes work into behavior-sized, test-first tasks. Not for spec authoring, bug fixes without a spec, or post-approval execution.'
+description: 'Write a formal PLAN.md from an approved SPEC.md. Use when the user wants an implementation plan — "write the plan", "plan this out", "plan the implementation". Decomposes work into vertical slices of behavior-sized, test-first tasks. Not for spec authoring, bug fixes without a spec, or post-approval execution.'
 license: MIT
-disable-model-invocation: true
 derived_from: 'obra/superpowers — writing-plans'
 source_url: 'https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 2.2.0
+  version: 3.0.0
 ---
 
 # Plan Writer Skill
@@ -15,9 +14,8 @@ metadata:
 > **Attribution.** Derived from [`writing-plans`](https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md) in [obra/superpowers](https://github.com/obra/superpowers) by **Jesse Vincent**, licensed under [MIT](https://github.com/obra/superpowers/blob/main/LICENSE).
 > **Changes made:** Rebuilt around a spec-first, phase-gated flow with a codebase pre-read and optional Jira subtasks; retains upstream's vague-plan red-flag checklist.
 
-
 Produce a formal, implementation-ready PLAN.md from an approved SPEC.md, decomposed
-into behavior-sized, test-first tasks with exact file paths, fixed contracts, acceptance criteria,
+into vertical slices — each proven end to end by a test — of behavior-sized, test-first tasks with exact file paths, fixed contracts, acceptance criteria,
 and expected test output — so any engineer can execute it without codebase context.
 
 **The plan decides what and where; the implementer decides how, inside the contracts the plan
@@ -354,6 +352,22 @@ Collect every `ASSUMPTION:` accumulated since Phase 0.7 into the header's `## As
 with what it affects and how to resolve it. An assumption left out of that table does not stop
 being an assumption — it just stops being reviewable, and the executor will read it as fact.
 
+#### Slice Decomposition
+
+Decompose into **vertical slices before tasks**. A slice makes one or more acceptance criteria
+true end to end, crossing every layer that behavior needs, and carries a Definition of Done: the
+end-to-end test that proves it, the command that runs it, and the expected output (see the
+Slice Structure in `references/plan-template.md`).
+
+- **Vertical, not horizontal.** "All the migrations", "all the repositories", "all the
+  endpoints" are layers, not slices. Each slice leaves the branch working and testable.
+- **Every AC belongs to exactly one slice's Delivers line.** An AC no slice delivers is a gap.
+- **Order slices by dependency and risk.** The first slice is the thinnest path that proves the
+  architecture end to end (a walking skeleton); later slices widen it.
+- **The DoD test drives the entry point** (HTTP call, consumed event, scheduled trigger) and
+  asserts an observable outcome — status and body, emitted event, persisted state. A test that
+  calls one internal class is a task test, not a slice DoD.
+
 #### Task Granularity
 
 **A task is one cohesive unit of behavior** — one aggregate's rule set, one endpoint, one
@@ -418,6 +432,9 @@ Load `references/plan-reviewer-prompt.md` for the full review checklist.
 | File coverage | Every file from the Phase 3 structure appears in at least one task? |
 | Language | Is the chosen language applied uniformly? No mixed-language sentences. |
 | Ubiquitous language | Are only canonical glossary terms used — no retired aliases? |
+| Vertical slices | Is every task inside a `## Slice N`, and does each slice cross the layers its behavior needs instead of covering one layer? |
+| Slice DoD | Does every slice name its end-to-end test, the task that writes it, the run command, and the expected output? |
+| Slice coverage | Does every spec AC appear in exactly one slice's Delivers line? |
 | Task granularity | Can each task's Intent be stated in one sentence? Split or merge otherwise. |
 | Tier assignment | Does every task declare a test-first tier, with a justification for anything other than Tier 1? |
 | Contract coverage | Does every task that changes a signature, event, or API shape carry a Contract block traceable to Phase 3.5? |
@@ -493,28 +510,22 @@ After saving, offer the user a choice of execution approach:
 
 > "Plan saved to `docs/plans/<filename>.md`. Two execution options:
 >
-> **1. Task Runner (recommended)** — `intent-ops:task-runner`
-> Fresh subagent per task, spec compliance review + code quality review after each task.
-> Higher quality, catches issues early.
+> **1. Single loop (recommended)** — `intent-ops:plan-executor`
+> Executes every slice in this session, keeping the decisions, failed attempts, and conventions
+> found along the way. Progress is persisted in PLAN.md checkboxes, commits, and `HANDOFF.md`,
+> so it survives compaction. Ends with a mandatory independent AC verifier.
 >
-> **2. Inline Execution** — `intent-ops:plan-executor`
-> Execute tasks in this session, step-by-step, with checkpoints.
-> Use when subagents are not available or you prefer a single session.
+> **2. Subagent per slice** — `intent-ops:task-runner`
+> One fresh subagent per slice, with spec compliance and code quality review after each slice.
+> Use when this session's window is already degrading or costly, or when executing with a
+> weaker model that needs a narrower scope. Ends with the same mandatory verifier.
 >
 > Which approach?"
 
-Both `task-runner` and `plan-executor` have model-invocation disabled — they must be run by
-the user, not called by this skill.
-
-**If Task Runner chosen:**
-- Tell the user to run `/intent-ops:task-runner`, mentioning the saved plan path, the Jira story
-  key (if any), and task ID mapping (if subtasks were created) so they can pass that context along.
-
-**If Inline Execution chosen:**
-- Tell the user to run `/intent-ops:plan-executor`, mentioning the same context.
-
-Do NOT take any implementation action before the user chooses an execution approach, and do
-NOT attempt to invoke either skill yourself — surface the command and stop.
+Wait for the user's choice. Do NOT take any implementation action before it. Then invoke the
+chosen skill (`intent-ops:plan-executor` or `intent-ops:task-runner`) with the Skill tool,
+passing the saved plan path, the Jira story key (if any), and the task ID mapping (if subtasks
+were created).
 
 ---
 
@@ -531,6 +542,8 @@ NOT attempt to invoke either skill yourself — surface the command and stop.
   whether the red happens.
 - **Approval required.** The HARD-GATE is unconditional.
 - **Spec is the source of truth.** Every requirement in the spec must map to a task.
+- **Vertical slices.** Every slice delivers ACs end to end and is proven by an end-to-end test
+  named in its Definition of Done — never "database first, API next, tests at the end".
 - **Ubiquitous language.** Use only canonical terms from the spec's confirmed glossary.
 - **DRY, YAGNI, frequent commits.** No gold-plating, no unrequested abstractions.
 - **Language consistency.** Apply the chosen language uniformly — never mix within a document.
@@ -580,8 +593,8 @@ If you catch yourself thinking any of these, you are about to violate the method
 ### Example 1: Single-scope plan
 
 User says: "The spec is approved — can you write the implementation plan for PROJ-1234?"
-Actions: Phase 0 (locate and read SPEC.md) → Phase 0.5 (plan language) → Phase 1 (single scope confirmed) → Phase 1.5 (impact analysis — bounded contexts, contracts, architectural rules, deploy risks, confirm) → Phase 0.7 (codebase pre-read, answer architecture questions from code) → Phase 2 (architecture interview, only what the codebase didn't answer) → Phase 3 (file structure proposal, confirm) → Phase 3.5 (architecture gate — 2–3 options per decision with Pros/Cons/Effort/Risk, one decision per message, user chooses) → Phase 4 (author PLAN.md) → Phase 5 (self-review) → Phase 6 (HARD-GATE: present and wait for explicit approval) → Phase 7 (save to `docs/plans/PROJ-1234-*.md`, offer spec update).
-Result: PLAN.md on disk. No execution until the user explicitly approves.
+Actions: Phase 0 (locate and read SPEC.md) → Phase 0.5 (plan language) → Phase 1 (single scope confirmed) → Phase 1.5 (impact analysis — bounded contexts, contracts, architectural rules, deploy risks, confirm) → Phase 0.7 (codebase pre-read, answer architecture questions from code) → Phase 2 (architecture interview, only what the codebase didn't answer) → Phase 3 (file structure proposal, confirm) → Phase 3.5 (architecture gate — 2–3 options per decision with Pros/Cons/Effort/Risk, one decision per message, user chooses) → Phase 4 (author PLAN.md: slices with an end-to-end DoD, then tasks) → Phase 5 (self-review) → Phase 6 (HARD-GATE: present and wait for explicit approval) → Phase 7 (save to `docs/plans/PROJ-1234-*.md`, offer spec update) → Phase 8 (user picks an executor, which is then invoked).
+Result: PLAN.md on disk. No execution until the user explicitly approves and picks an executor.
 
 ### Example 2: Multi-scope decomposition
 

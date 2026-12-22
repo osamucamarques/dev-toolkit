@@ -7,7 +7,7 @@
     {
       "name": "intent-ops",
       "source": "./plugins/intent-ops",
-      "description": "Full delivery pipeline from feature intent to merged branch (a Jira ticket is optional and enriches the flow when present): spec-writer (DDD spec from a description or Jira ticket), plan-writer (TDD implementation plan), task-runner (subagent-per-task execution with two-stage review), plan-executor (inline execution), worktree-setup, tdd-guide, code-reviewer, review-receiver, branch-shipper. Every stage gated on explicit approval."
+      "description": "Full delivery pipeline from feature intent to merged branch (a Jira ticket is optional and enriches the flow when present): spec-writer (DDD spec from a description or Jira ticket), plan-writer (vertical slices with an end-to-end Definition of Done, made of TDD tasks), plan-executor (default: single main loop, state in HANDOFF.md survives compaction), task-runner (one subagent per slice with two-stage review), a mandatory independent AC verifier at the end of execution, worktree-setup, tdd-guide, code-reviewer, flow-reviewer (end-to-end flow review that fixes approved root causes), review-receiver, branch-shipper. Skills are model-invocable and chain into each other; every stage stays gated on explicit approval."
     },
     {
       "name": "project-setup",
@@ -17,7 +17,7 @@
     {
       "name": "java-code-standards",
       "source": "./plugins/java-code-standards",
-      "description": "Four skills and one rule enforcing a consistent Java coding standard. ICP is a diagnostic tool, not an architectural driver — semantic cohesion over metric decomposition. Tiers: ≤ 7 ideal, 8–9 tolerated when the Abstraction Gate rejects decomposition, ≥ 10 hard block. Balanced coupling (3D model), MC/DC JaCoCo coverage."
+      "description": "Five skills and one rule enforcing a consistent Java coding standard. pragmatic-design runs a design check on every change (DRY as knowledge, deep modules, reversibility, named refactorings) inside surgical scope. ICP is a diagnostic tool, not an architectural driver — semantic cohesion over metric decomposition. Tiers: ≤ 7 ideal, 8–9 tolerated when the Abstraction Gate rejects decomposition, ≥ 10 hard block. Balanced coupling (3D model), MC/DC JaCoCo coverage."
     }
   ]
 }

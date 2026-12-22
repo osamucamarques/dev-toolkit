@@ -1,12 +1,12 @@
 ---
 name: coding-guidelines
-description: 'Mandatory DoD checklist for every code change. Use for any feature, bug fix, refactor, or modification. Coordinates the Java trio: cognitive-driven-development (ICP <= 7), coupling-analysis, and coverage-driven-test-generation. Enforces simplicity-first and surgical-change rules.'
+description: 'Mandatory DoD checklist for every code change. Use for any feature, bug fix, refactor, or modification. Coordinates the Java set: pragmatic-design (design check), cognitive-driven-development (ICP <= 7), coupling-analysis, and coverage-driven-test-generation. Enforces simplicity-first and surgical-change rules.'
 license: CC-BY-4.0
 derived_from: 'tech-leads-club/agent-skills — (development)/coding-guidelines'
 source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/coding-guidelines/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: '1.1.0'
+  version: '1.2.0'
   upstream_author: ale
   upstream_source: 'Karpathy Guidelines'
 ---
@@ -14,11 +14,11 @@ metadata:
 # Coding Guidelines
 
 > **Attribution.** Derived from [`coding-guidelines`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/coding-guidelines/SKILL.md) by **ale**, in the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The upstream skill credits *Karpathy Guidelines* as its own source.
-> **Changes made:** added §5 Definition of Done, the `code-standard.md` trio note, the worked Examples section, and a Java-oriented description.
+> **Changes made:** added §5 Definition of Done, the `code-standard.md` set note, the worked Examples section, and a Java-oriented description.
 
 Behavioral guidelines to reduce common LLM coding mistakes. These principles bias toward caution over speed — for trivial tasks, use judgment.
 
-> This skill is part of the **code-standard.md** trio. When writing or changing Java code, always combine it with `cognitive-driven-development` and `coupling-analysis`. After writing, always run `coverage-driven-test-generation`.
+> This skill is part of the **code-standard.md** set. When writing or changing Java code, always combine it with `pragmatic-design`, `cognitive-driven-development` and `coupling-analysis`. After writing, always run `coverage-driven-test-generation`.
 
 ## 1. Think Before Coding
 
@@ -86,6 +86,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Before declaring work complete, verify:
 
+- The design check passed and the Design notes are in the report (use `pragmatic-design`)
 - All modified/created classes have **≤ 7 ICP** (use `cognitive-driven-development` to measure)
 - Coupling between new/changed modules is acceptable (use `coupling-analysis` to verify)
 - Tests written and passing (use `coverage-driven-test-generation` after writing code)

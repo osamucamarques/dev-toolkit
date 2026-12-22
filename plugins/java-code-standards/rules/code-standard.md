@@ -19,7 +19,7 @@ paths:
 - Use names that reveal intent — no abbreviations or acronyms unless universally understood in the domain.
 - Avoid deep nesting; extract nested logic into well-named methods.
 - Comments explain *why*, not *what*. Never restate what the code already says.
-- Always combine `coding-guidelines`, `cognitive-driven-development`, and `coupling-analysis` when writing or changing code.
+- Always combine `coding-guidelines`, `pragmatic-design`, `cognitive-driven-development`, and `coupling-analysis` when writing or changing code.
 
 ---
 

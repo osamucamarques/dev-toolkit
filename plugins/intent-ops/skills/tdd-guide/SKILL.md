@@ -2,10 +2,9 @@
 name: tdd-guide
 description: 'Verification-driven implementation workflow — no behavior ships without a test that was observed failing for the right reason. Use whenever implementation begins: adding a feature, fixing a bug, or changing behavior. Provides tiered test-first rules, the red-green cycle with hard gates, and a verification checklist. Covers Java, Python, Node.js, and Go.'
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Samuel Marques
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # TDD Guide Skill

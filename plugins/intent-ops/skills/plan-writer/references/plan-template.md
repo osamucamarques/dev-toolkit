@@ -4,8 +4,8 @@
 > headings — follows [`writing-plans`](https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md)
 > in [obra/superpowers](https://github.com/obra/superpowers) by **Jesse Vincent**, licensed under
 > [MIT](https://github.com/obra/superpowers/blob/main/LICENSE).
-> **Changes made:** adds the Impact Analysis and Architecture Decisions tables, exact-path Files
-> blocks, per-task Intent/Contract/AC framing with test-first tiers, Java examples, and the
+> **Changes made:** adds vertical slices with an end-to-end Definition of Done, the Impact
+> Analysis and Architecture Decisions tables, exact-path Files blocks, per-task Intent/Contract/AC framing with test-first tiers, Java examples, and the
 > Jira-prefixed commit convention.
 
 ## Plan Document Header
@@ -54,6 +54,43 @@ skim past. An empty table is only correct when the pre-read genuinely closed eve
 
 ---
 
+## Slice Structure
+
+Tasks are grouped into **vertical slices**. A slice delivers one or more acceptance criteria
+end to end — every layer the behavior needs (persistence, domain, API, messaging) is inside the
+same slice — so it can be proven by a test that drives the system from its entry point. A slice
+is never "all the persistence" or "all the endpoints"; that is a horizontal layer.
+
+Slices are ordered so each one leaves the branch working and testable. Task numbers stay global
+across slices (Task 1, 2, 3 … never restart per slice), so the Jira mapping stays `Task N → key`.
+
+Every slice MUST follow this structure exactly:
+
+````markdown
+## Slice N: [Behavior delivered, in user terms]
+
+- [ ] **Slice N done** — ticked only after the Definition of Done command ran and its output was read.
+
+**Delivers:** AC-3, AC-4 (the spec ACs this slice makes true end to end)
+
+**Definition of Done:**
+- End-to-end test: `shouldRejectConfirmationWhenRestrictionIsViolated` in
+  `src/test/exact/path/ConfirmationFlowIT.java` — written by Task N (named below)
+- Assertion: [observable outcome at the entry point — HTTP status and body, emitted event,
+  persisted state — not an internal call]
+- Run: `./gradlew test --tests "com.example.ConfirmationFlowIT"`
+- Expected: PASS, and the full suite still green
+
+### Task N: …
+### Task N+1: …
+````
+
+The end-to-end test is written by one of the slice's tasks like any other test (observed red
+first). The slice's Definition of Done only states which test proves the slice and the command
+that runs it.
+
+---
+
 ## Task Structure
 
 Each task maps to one cohesive unit of behavior (one aggregate rule set, one endpoint, one
@@ -64,6 +101,8 @@ Every task MUST follow this structure exactly:
 
 ````markdown
 ### Task N: [Component Name]
+
+- [ ] **Task N done** — ticked by the executor after the commit.
 
 **Intent:** [One sentence — what behavior exists after this task that did not before.]
 

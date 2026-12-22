@@ -4,7 +4,7 @@
 
 A plugin marketplace for Claude Code. Each plugin is a self-contained directory under `plugins/` with a `plugin.json` manifest, one or more skills, and optional rules and settings.
 
-> **Third-party skills.** Some skills here are derived from other open-source projects — [obra/superpowers](https://github.com/obra/superpowers) (MIT) and the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog (CC BY 4.0). Their licenses are respected: each derived file carries an inline attribution and `derived_from` / `source_url` frontmatter, and the full notices are in [NOTICE](NOTICE). See [License](#license) for details.
+> **Third-party skills.** Some skills here are derived from other open-source projects — [obra/superpowers](https://github.com/obra/superpowers) (MIT), [wondelai/skills](https://github.com/wondelai/skills) (MIT), and the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog (CC BY 4.0). Their licenses are respected: each derived file carries an inline attribution and `derived_from` / `source_url` frontmatter, and the full notices are in [NOTICE](NOTICE). See [License](#license) for details.
 
 ---
 
@@ -22,7 +22,7 @@ Step-by-step guides for using the plugin stack from first setup through shipping
 2. Install plugins: `/plugin install project-setup@dev-toolkit` + `java-code-standards` + `intent-ops`
 3. `/claude-init` — create or sync `CLAUDE.md`
 4. `/project-setup:codebase-mapping` — map the codebase into `docs/codebase/`, restart session
-5. `Spec out PROJ-1234` → approve → `Write the implementation plan` → approve → `Execute the plan with task-runner`
+5. `Spec out PROJ-1234` → approve → `Write the implementation plan` → approve → `Execute the plan`
 6. `/commit` → `Ship this`
 
 **At a glance — Other languages:**
@@ -37,9 +37,9 @@ Step-by-step guides for using the plugin stack from first setup through shipping
 
 | Plugin | Category | Skills | Description |
 |--------|----------|--------|-------------|
-| [`intent-ops`](plugins/intent-ops/) | product-engineering | `spec-writer` `retro-spec` `plan-writer` `plan-executor` `task-runner` `tdd-guide` `code-reviewer` `worktree-setup` `branch-shipper` `review-receiver` | Full Spec → Plan → Execute → Ship pipeline. Produces SPEC.md from a plain description or a Jira ticket (or from existing code via `retro-spec`), PLAN.md from specs, and drives verification-driven execution with per-task subagent isolation and two-stage review gates. Evidence discipline throughout: cited claims, labelled assumptions, and architecture decisions offered as options rather than announced. Atlassian MCP is optional (enables Jira/Confluence sync). |
+| [`intent-ops`](plugins/intent-ops/) | product-engineering | `spec-writer` `retro-spec` `plan-writer` `plan-executor` `task-runner` `tdd-guide` `code-reviewer` `flow-reviewer` `worktree-setup` `branch-shipper` `review-receiver` | Full Spec → Plan → Execute → Ship pipeline. Produces SPEC.md from a plain description or a Jira ticket (or from existing code via `retro-spec`), PLAN.md from specs, and executes it in a single main loop by vertical slices, with state persisted in `HANDOFF.md` so it survives compaction and a mandatory independent AC verifier at the end (or one subagent per slice with two-stage review). Evidence discipline throughout: cited claims, labelled assumptions, and architecture decisions offered as options rather than announced. Atlassian MCP is optional (enables Jira/Confluence sync). |
 | [`project-setup`](plugins/project-setup/) | workspace | `codebase-mapping` `docs-writer` | Language-agnostic workspace tools: codebase documentation, project initialization, and conventional commit generation. The `CLAUDE.md` it writes includes Compaction Survival, Change Discipline, and Evidence Discipline sections, synced idempotently on later runs. Ships compaction hooks: PreCompact saves a working-tree snapshot to `.claude/handoff-snapshot.md`, and SessionStart (`compact`) tells Claude to read it and `HANDOFF.md`. |
-| [`java-code-standards`](plugins/java-code-standards/) | code-quality | `coding-guidelines` `cognitive-driven-development` `coupling-analysis` `coverage-driven-test-generation` | Coordinated set of four skills + one rule enforcing a consistent Java coding standard: ICP ≤ 7, balanced coupling, MC/DC JaCoCo coverage. |
+| [`java-code-standards`](plugins/java-code-standards/) | code-quality | `coding-guidelines` `pragmatic-design` `cognitive-driven-development` `coupling-analysis` `coverage-driven-test-generation` | Coordinated set of five skills + one rule enforcing a consistent Java coding standard: per-change design check, ICP ≤ 7, balanced coupling, MC/DC JaCoCo coverage. |
 
 ---
 
@@ -63,8 +63,11 @@ plugins/
     │   └── <command>.md         # slash command; filename is the command name
     ├── rules/
     │   └── <rule-name>.md       # auto-loaded rule (path-scoped)
-    └── settings/
-        └── settings.json        # permissions, sandbox, enabledPlugins (merged by /claude-init)
+    ├── settings/
+    │   └── settings.json        # permissions, sandbox, enabledPlugins (merged by /claude-init)
+    └── templates/
+        ├── CLAUDE.md            # project-setup only: the CLAUDE.md template /claude-init writes
+        └── CLAUDE.section.md    # optional: one "## " section /claude-init adds to CLAUDE.md and keeps in sync
 ```
 
 Skills, commands, and rules are auto-discovered from directory structure — do not list them in the manifest. A `references/` file is never auto-loaded; the `SKILL.md` names it and the agent reads it only when the workflow reaches that point.
@@ -154,22 +157,33 @@ Full Spec → Plan → Execute → Ship pipeline. Works from a plain feature des
 - Phase 0.1 — checks for an existing plan before starting
 - Phase 0.7 — codebase pre-read before the architecture interview: answers questions from code, only asks the user what the code cannot answer, and keeps an explicit list of what it could *not* close rather than guessing
 - Phase 1.5 — impact analysis where every row carries its evidence; "no contract at risk" counts only when the search for consumers is named
-- Architecture interview → file structure proposal → architecture gate → behavior-sized test-first tasks with fixed contracts
+- Architecture interview → file structure proposal → architecture gate → vertical slices, each with an end-to-end Definition of Done test, made of behavior-sized test-first tasks with fixed contracts
 - The architecture gate presents 2–3 options per decision (invariant ownership, dependency direction, contract shape, failure boundaries) with pros, cons, effort and risk, recommends one, and waits — one decision per message, so a batched approval cannot hide the one you would have pushed back on
 - Ships an `## Assumptions` table: what the plan could not verify, what it affects, and how to close it. Both executors resolve those rows before running the tasks that depend on them
 - HARD-GATE: no execution until explicit approval; optional Jira subtask creation
 
-**`task-runner`** — executes the plan with fresh subagents per task:
-- Detects already-completed tasks before dispatching, and resolves any open assumption a task depends on before the implementer sees it
-- Per task: implementer → spec compliance review → code quality review, loop until both pass
-- Treats an implementer's report as a claim, not a result: a report without the real command output leaves the task unverified, and "the subagent said it passed" is never enough to advance
-- Final review across the full implementation, then hands off to `branch-shipper`
+**`plan-executor`** — the default executor: one main loop per feature:
+- Executes slice by slice in the current session, keeping the decisions, failed attempts, and conventions found along the way
+- After every task: commit, tick it in PLAN.md, update `HANDOFF.md` (position, decisions, lessons, next step) — so a compaction resumes from disk, not from the summary
+- A slice closes only after its Definition of Done end-to-end test ran and its output was read
+- Ends with a **mandatory independent AC verifier**: a fresh subagent with no session history checks every spec acceptance criterion and returns the proof (test, `path:line`, its own test run) or the gap
 
-**`plan-executor`** — inline single-session alternative to `task-runner`
+**`task-runner`** — one fresh subagent per slice (never per task):
+- For when the main window is degrading or costly, or a weaker model needs a narrower scope; `plan-executor` can hand the remaining slices to it
+- Per slice: implementer (carrying the `HANDOFF.md` lessons) → controller runs the DoD → spec compliance review → code quality review, loop until both pass or the 3-round cap is reached
+- Treats an implementer's report as a claim, not a result; ends with the same mandatory verifier
 
-**`tdd-guide`**, **`code-reviewer`**, **`worktree-setup`**, **`branch-shipper`**, **`review-receiver`** — supporting skills. All `intent-ops` skills are user-invoked (`disable-model-invocation`), so the pipeline never auto-triggers them: `worktree-setup`, `branch-shipper`, and `review-receiver` are run by you via `/intent-ops:<skill>` when a skill suggests the handoff, while `tdd-guide` and `code-reviewer` contribute by having their `references/` prompts loaded directly into the task subagents.
+**`flow-reviewer`** — reviews a whole flow, trigger to completion, as one system:
+- Phase 1 is read-only: traces the flow, lists its invariants with sources, and reports only findings that rest on one of five grounds (execution path, violated invariant, inconsistent contract, reproducible failure, demonstrable structural flaw), each classed as proven, plausible, or unverified
+- Gate: you choose which findings to fix and settle any business-rule ambiguity; the skill never decides one
+- Phase 2 fixes the approved root causes, preferring changes that make invalid states impossible over added checks, then validates with real test output
+- Offered by `plan-executor` and `task-runner` after the AC verifier, before `branch-shipper`; also runs on any existing flow
 
-Each authoring skill also ships a multi-pass reviewer prompt in `references/`, used as a self-check or dispatched to a subagent for an independent read. The plan reviewer works in three passes (task mechanics, cross-task coherence, coverage against the spec); the spec reviewer in four (EARS/GEARS structure, ubiquitous language, internal consistency, scope); the retro-spec reviewer targets circularity — *if the implementation were deleted, would this requirement still say what to build and why?* All three require a quoted line for every blocking finding: an objection you cannot quote is a preference, and preferences do not block.
+The review loops converge: a re-review checks only the previous findings and the fix diff, and after 3 failed rounds on one slice (or one verification) the executor stops and asks you.
+
+**`tdd-guide`**, **`code-reviewer`**, **`worktree-setup`**, **`branch-shipper`**, **`review-receiver`** — supporting skills. All `intent-ops` skills are model-invocable, so the pipeline chains itself: each stage invokes the next with the Skill tool once you approve the handoff (spec → plan → executor → worktree → verifier → flow review or ship). Every approval gate stays: specs, plans, workspace creation, executor choice, and the integration option are always your call.
+
+Each authoring skill also ships a multi-pass reviewer prompt in `references/`, used as a self-check or dispatched to a subagent for an independent read. The plan reviewer works in three passes (task and slice mechanics, cross-task coherence, coverage against the spec); the spec reviewer in four (EARS/GEARS structure, ubiquitous language, internal consistency, scope); the retro-spec reviewer targets circularity — *if the implementation were deleted, would this requirement still say what to build and why?* All three require a quoted line for every blocking finding: an objection you cannot quote is a preference, and preferences do not block.
 
 **Optional:** Atlassian MCP — only needed for Jira harvest, subtask creation, and Confluence sync. The full pipeline runs without it.
 
@@ -177,14 +191,15 @@ Each authoring skill also ships a multi-pass reviewer prompt in `references/`, u
 
 ### java-code-standard
 
-Four coordinated skills + one rule. The three code skills must always be used together when writing or changing Java code:
+Five coordinated skills + one rule. The four code skills must always be used together when writing or changing Java code:
 
 | Skill | Purpose |
 |-------|---------|
 | `coding-guidelines` | Behavioral rules: think before coding, simplicity first, surgical changes, goal-driven execution |
+| `pragmatic-design` | Design check on every change: one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell. Keeps the diff surgical and reports untouched smells as Design notes |
 | `cognitive-driven-development` | Measures ICP per class; enforces ≤ 7 hard limit; guides refactoring strategies |
 | `coupling-analysis` | Three-dimensional coupling model (strength × distance × volatility); classifies Intrusive / Functional / Model / Contract coupling |
-| `coverage-driven-test-generation` | JaCoCo XML analysis → MC/DC JUnit 5 + Mockito test generation; prioritizes partial branches first |
+| `coverage-driven-test-generation` | JaCoCo XML analysis → MC/DC JUnit 5 + Mockito test generation with boundary values; real objects, mocks only for infrastructure (DB, HTTP, messaging, disk, external SDKs), no `any()` matchers; reuses a fresh report instead of regenerating it; prioritizes partial branches first |
 
 The `code-standard.md` rule (installed into `.claude/rules/` by `/claude-init`, loaded for `src/**/*.java`) summarizes the Definition of Done, testing enforcement checklist, and **Contracts & Compatibility** requirements: idempotency (state-mutating ops must be retry-safe) and backward compatibility (no breaking API changes without a version bump).
 
@@ -229,6 +244,10 @@ The three reviewer-prompt templates in `plan-writer`, `spec-writer`, and `retro-
 
 The planning-discipline sections added in v3.1.0 were informed by the [`brain-jam-plan`](https://github.com/elb-pr/claudikins-kernel/blob/main/skills/brain-jam-plan/SKILL.md) skill in [claudikins-kernel](https://github.com/elb-pr/claudikins-kernel) by **elb-pr**, MIT licensed. No text was copied — every sentence in those sections was written for this repository. What was adopted is structural: the "Rationalizations to Resist" / "Red Flags" section pairing and its table format, effort and risk columns on the approach comparison with an explicit *recommend one, the user decides* rule, and *never fabricate research* as a non-negotiable, which seeded the Evidence Discipline sections. Credited in [NOTICE](NOTICE) for transparency rather than because the MIT License compels it for idea-level reuse; note that two of those conventions predate the influence here, by way of obra/superpowers.
 
+### `java-code-standards` — adapted from wondelai/skills (MIT)
+
+`pragmatic-design` (its `SKILL.md` and `references/smell-map.md`) is adapted from four skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog by **Wondel.ai**, MIT licensed: `pragmatic-programmer`, `software-design-philosophy`, `refactoring-patterns`, and (a few principles only) `clean-code`. The text was rewritten and merged into one per-change flow.
+
 ### Three skills under CC BY 4.0, not MIT
 
 | Skill | Upstream |
@@ -237,4 +256,4 @@ The planning-discipline sections added in v3.1.0 were informed by the [`brain-ja
 | `java-code-standards/coupling-analysis` | [`(architecture)/coupling-analysis`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md) |
 | `project-setup/docs-writer` | [`(development)/docs-writer`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/docs-writer/SKILL.md) |
 
-`java-code-standards` also builds on published methodology: Cognitive-Driven Development (ICP) and the three-dimensional coupling model from *Balancing Coupling in Software Design* by Vlad Khononov. Those are cited in the skills that use them.
+`java-code-standards` also builds on published methodology: Cognitive-Driven Development (ICP) and the three-dimensional coupling model from *Balancing Coupling in Software Design* by Vlad Khononov, plus *The Pragmatic Programmer* (Hunt, Thomas), *A Philosophy of Software Design* (Ousterhout), *Refactoring* (Fowler), and *Clean Code* (Martin). Those are cited in the skills that use them.

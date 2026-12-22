@@ -1,18 +1,18 @@
 ---
 name: coupling-analysis
-description: 'Java coupling measurement using strength x distance x volatility model. Classifies coupling (intrusive/functional/model/contract) and calculates MAINTENANCE_EFFORT. Use when a module has many dependencies, deciding to extract/merge modules, evaluating cross-service coupling, or coding-guidelines requires a coupling check. Use with coding-guidelines and cognitive-driven-development.'
+description: 'Java coupling measurement using strength x distance x volatility model. Classifies coupling (intrusive/functional/model/contract) and calculates MAINTENANCE_EFFORT. Use when a module has many dependencies, deciding to extract/merge modules, evaluating cross-service coupling, or coding-guidelines requires a coupling check. Use with coding-guidelines, pragmatic-design and cognitive-driven-development.'
 license: CC-BY-4.0
 derived_from: 'tech-leads-club/agent-skills — (architecture)/coupling-analysis'
 source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Coupling Analysis Skill
 
 > **Attribution.** Derived from [`coupling-analysis`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md) in the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The three-dimensional coupling model itself is from *Balancing Coupling in Software Design* by Vlad Khononov.
-> **Changes made:** narrowed to Java, added the `MAINTENANCE_EFFORT` calculation, the four-way coupling classification, and the `code-standard.md` trio integration.
+> **Changes made:** narrowed to Java, added the `MAINTENANCE_EFFORT` calculation, the four-way coupling classification, and the `code-standard.md` set integration.
 
 You are an expert software architect specializing in coupling analysis. You analyze codebases following the **three-dimensional model** from _Balancing Coupling in Software Design_ (Vlad Khononov):
 
@@ -32,7 +32,7 @@ A design is **balanced** when:
 - Distant components are loosely coupled (low strength + high distance = loose coupling)
 - Stable components (low volatility) can tolerate stronger coupling
 
-> This skill is part of the **code-standard.md** trio. Use together with `coding-guidelines` and `cognitive-driven-development` when writing or reviewing code. After resolving coupling issues, run `coverage-driven-test-generation` to ensure affected code is tested.
+> This skill is part of the **code-standard.md** set. Use together with `coding-guidelines`, `pragmatic-design` and `cognitive-driven-development` when writing or reviewing code. After resolving coupling issues, run `coverage-driven-test-generation` to ensure affected code is tested.
 
 ## When to Use
 

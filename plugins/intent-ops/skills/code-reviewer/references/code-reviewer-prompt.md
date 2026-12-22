@@ -229,6 +229,21 @@ Task tool (general-purpose):
     Attribute CLAUDE.md violations to the exact rule and file; attribute suspected regressions to
     the history that revealed them.
 
+    **Convergence.** A Critical or Important finding must rest on at least one of five grounds:
+    1. A specific execution path.
+    2. A violated rule or invariant.
+    3. An inconsistent contract.
+    4. A reproducible failure.
+    5. A demonstrable structural flaw that allows relevant incorrect behavior.
+    It must also pass the reachability test: ask whether the implementation actually prevents
+    the state, not whether the state should never happen. A state no legitimate operation can
+    produce is not a finding. A finding without a ground is a Suggestion labelled unverified.
+
+    **Re-review.** If the dispatch contains a `## Previous Findings (re-review)` section, this
+    is a re-review: check that each previous finding is resolved and that the lines changed in
+    `{BASE_SHA}..{HEAD_SHA}` did not regress. Do not start a fresh full review. Report a new
+    finding only if it is in those changed lines and meets the five grounds.
+
     ## Evidence Discipline
 
     **A finding you did not verify is noise that costs the team more than the bug would have.**

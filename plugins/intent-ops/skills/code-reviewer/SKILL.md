@@ -2,10 +2,9 @@
 name: code-reviewer
 description: 'Dispatch a code reviewer subagent to verify completed work. Use after implementing a task or feature, or before merging — "review this task", "request code review", "review before merge". Not when nothing has been implemented yet.'
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Samuel Marques
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Code Reviewer Skill
@@ -29,12 +28,11 @@ thought process.
 | Pre-merge review | "review before merge", "check this before PR" |
 | Ad-hoc | when stuck and a fresh perspective would help |
 
-This skill has model-invocation disabled, so run it yourself with `/intent-ops:code-reviewer`
-— nothing else in this plugin can invoke it for you. Note that `intent-ops:task-runner` does
-*not* call this skill: it dispatches its own equivalent review subagent inline
-(its own `task-runner/references/code-quality-reviewer-prompt.md`) after every task, so its
-per-task review already
-happens without you needing to run this separately. Use this skill for ad-hoc reviews outside
+Run it with `/intent-ops:code-reviewer`, or let the model invoke it when the signals above
+match. Note that `intent-ops:task-runner` does *not* call this skill: it dispatches its own
+equivalent review subagent inline (its own
+`task-runner/references/code-quality-reviewer-prompt.md`) after every
+slice, so its per-slice review already happens without you needing to run this separately. Use this skill for ad-hoc reviews outside
 that loop — after completing a major feature, or before merging to main.
 
 ---

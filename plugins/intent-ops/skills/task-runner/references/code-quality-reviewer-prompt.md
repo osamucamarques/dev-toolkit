@@ -11,13 +11,13 @@ Use this template when dispatching a code quality reviewer subagent.
 
 ```
 Task tool (general-purpose):
-  description: "Code quality review for Task N"
+  description: "Code quality review for Slice N"
   prompt: |
     Use the template at intent-ops:code-reviewer references/code-reviewer-prompt.md
 
-    DESCRIPTION: [task summary — what was built, from the implementer's report]
-    PLAN_OR_REQUIREMENTS: Task N from [plan-file-path]
-    BASE_SHA: [commit before task started]
+    DESCRIPTION: [slice summary — what was built, from the implementer's report]
+    PLAN_OR_REQUIREMENTS: Slice N from [plan-file-path]
+    BASE_SHA: [commit before the slice started, or the commit before the fix on a re-review]
     HEAD_SHA: [current commit]
 ```
 
@@ -26,7 +26,7 @@ Task tool (general-purpose):
 - Are units decomposed so they can be understood and tested independently?
 - Does the implementation follow the file structure from the plan?
 - Did this change create new files that are already large, or significantly grow existing
-  files? (Do not flag pre-existing file sizes — focus on what this task contributed.)
+  files? (Do not flag pre-existing file sizes — focus on what this slice contributed.)
 - Do tests verify real behavior, not mock behavior?
 
 **Reviewer returns:** Strengths, Issues (Critical / Important / Minor), Assessment

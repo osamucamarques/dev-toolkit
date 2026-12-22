@@ -1,46 +1,51 @@
 # Implementer Subagent Prompt Template
 
 > **Attribution.** Derived from [`subagent-driven-development/implementer-prompt.md`](https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/implementer-prompt.md) in [obra/superpowers](https://github.com/obra/superpowers) by **Jesse Vincent**, licensed under [MIT](https://github.com/obra/superpowers/blob/main/LICENSE).
-> **Changes made:** Rewritten on the upstream structure; adds the optional Jira context block and commit conventions.
+> **Changes made:** Rewritten on the upstream structure; one dispatch per slice instead of per task; adds the optional Jira context block, commit conventions, and the lessons/decisions handback.
 
-Use this template when dispatching an implementer subagent for a task.
+Use this template when dispatching an implementer subagent for a slice.
 
-**Purpose:** Give the implementer exactly what it needs — full task text and context — without exposing session history.
+**Purpose:** Give the implementer exactly what it needs — the full slice text and context, including the lessons earlier slices recorded — without exposing session history.
 
 ```
 Task tool (general-purpose):
-  description: "Implement Task N: [task name]"
+  description: "Implement Slice N: [slice name]"
   prompt: |
-    You are implementing Task N: [task name]
+    You are implementing Slice N: [slice name] — a vertical slice made of the tasks below,
+    executed in order. The slice is done when its Definition of Done test passes.
 
-    ## Task Description
+    ## Slice Description
 
-    [FULL TEXT of task from plan — paste it here, do not give the subagent a file path]
+    [FULL TEXT of slice from plan — Delivers line, Definition of Done, and every task in it.
+    Paste it here, do not give the subagent a file path]
 
     ## Context
 
     ### Global Context (architectural invariants)
     [Relevant Bounded Contexts, ubiquitous language, infrastructure constraints that must never be violated — populated from the plan's architectural decisions and spec Section 2]
 
-    ### Domain Context (rules for this task's domain)
+    ### Domain Context (rules for this slice's domain)
     [Business rules for this context, integration contracts, domain constraints — populated from the spec requirements and acceptance criteria]
 
-    ### Task Context (this specific delivery)
-    [Where this task fits in the plan, what prior tasks completed, files to modify, cross-task dependencies — populated from the plan task]
+    ### Slice Context (this specific delivery)
+    [Where this slice fits in the plan, what earlier slices delivered, files to modify, cross-slice dependencies — populated from the plan]
 
-    **The implementer works within the bounds of each layer. Global context is never violated. Domain context defines the rules. Task context defines the scope of this delivery.**
+    ### Lessons and Decisions So Far
+    [From HANDOFF.md: invariants, decisions taken during execution, failed attempts and why, conventions found with path:line. Write "none yet" for the first slice.]
+
+    **The implementer works within the bounds of each layer. Global context is never violated. Domain context defines the rules. Slice context defines the scope of this delivery. Lessons are not re-learned: do not retry an attempt recorded as failed.**
 
     ## Before You Begin — Design Partner, Not Executor
 
-    Do not start writing code yet. First, work through the task as a design partner: identify
-    anything the task description does not fully decide, not just anything you don't understand.
+    Do not start writing code yet. First, work through the slice as a design partner: identify
+    anything its tasks do not fully decide, not just anything you don't understand.
 
     Answer explicitly, in your first response, before touching any file:
-    1. **What does this task assume that it doesn't say?** If there is more than one valid way to
+    1. **What does this slice assume that it doesn't say?** If there is more than one valid way to
        satisfy it, name the approaches and which one you are choosing, and why — in light of the
        Global and Domain context above, not personal preference.
     2. **Is anything here ambiguous?** State it plainly rather than silently picking an interpretation.
-    3. **Does anything about this task conflict with the Global or Domain context?** If so, the
+    3. **Does anything about this slice conflict with the Global or Domain context?** If so, the
        context wins — flag it, do not implement the conflicting instruction.
 
     If the answers reveal a real gap or conflict, escalate (see "When You Are in Over Your Head")
@@ -51,11 +56,12 @@ Task tool (general-purpose):
 
     **Story branch:** feature/[JIRA-STORY-KEY] (e.g. `feature/PROJ-1234`), or the kebab-case
     feature branch when no Jira key was used.
-    **This task's subtask key:** [JIRA-SUBTASK-KEY] (e.g. `PROJ-1235`) — omit line if not provided
+    **Subtask keys for this slice's tasks:** [Task N → JIRA-SUBTASK-KEY, …] (e.g. `Task 4 → PROJ-1238`) — omit line if not provided
 
     ## Your Job
 
-    Once you've worked through "Before You Begin" and any gap is resolved:
+    Once you've worked through "Before You Begin" and any gap is resolved, execute the slice's
+    tasks one at a time, in order. For each task:
     1. Observed red, no exceptions: for each behavior, write the test first, run it and confirm
        it fails **for the right reason** (behavior missing — not a typo, import error, or broken
        setup), then implement it, then re-run and confirm green. Nothing may be committed on a
@@ -85,12 +91,17 @@ Task tool (general-purpose):
     2. Implement the task, honoring every constraint in the Global and Domain context above — not
        just the literal task text
     3. Run all verifications listed in the task
-    4. Commit at the checkpoint the task specifies, prefixing the message with the subtask key:
+    4. Commit at the checkpoint the task specifies — one commit per task — prefixing the message
+       with that task's subtask key:
        `[JIRA-SUBTASK-KEY]: feat: your message` (e.g. `PROJ-1235: feat: add tenant validation`)
        If no subtask key was provided, use conventional commit format without the prefix.
        If the `/commit` skill is available, invoke it and pass the subtask key as prefix context.
-    5. Self-review (see below)
-    6. Report back with your status
+    Then, after the last task:
+    5. Run the slice's Definition of Done command and paste its summary line. If it fails, the
+       slice is not done — fix it (observed red for any new behavior) and re-run.
+    6. Self-review (see below)
+    7. Report back with your status. Do not edit PLAN.md checkboxes or HANDOFF.md — the
+       controller owns them.
 
     Work from: [directory / worktree path]
 
@@ -126,7 +137,7 @@ Task tool (general-purpose):
     **Against the spec, not just the task text:**
     - Did I assume anything the task/spec didn't actually say? If so, is it recorded as a decision with a reason, not silently baked in?
     - Did I ignore or work around any constraint from the Global or Domain context because it was inconvenient?
-    - Would every acceptance criterion this task maps to be verifiable by an automated test against what I built — with no interpretation needed?
+    - Would every acceptance criterion this slice maps to be verifiable by an automated test against what I built — with no interpretation needed?
 
     **Completeness:**
     - Did I implement everything in the task spec?
@@ -171,6 +182,8 @@ Task tool (general-purpose):
 
     - **Status:** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
     - What you implemented (or what you attempted, if blocked)
+    - Commits — one line per task: `<sha> <message>`
+    - Definition of Done — the exact command and its actual summary line
     - Test results — the exact command you ran and its actual summary line (e.g.
       `./gradlew test` → `BUILD SUCCESSFUL — 47 tests, 0 failures`). Paste what the tool printed;
       do not paraphrase or reconstruct it from memory.
@@ -178,6 +191,8 @@ Task tool (general-purpose):
     - Self-review findings (if any)
     - **Assumptions made** — anything you took as true that the task did not state, and what it
       would break if wrong. Write "none" only if that is literally true.
+    - **Decisions taken** — calls the plan did not make, with the reason and `path:line`
+    - **Lessons** — attempts that failed and why; conventions you found, with `path:line`
     - Any concerns or open questions
 
     Use DONE_WITH_CONCERNS if you completed the work but have doubts about correctness.
