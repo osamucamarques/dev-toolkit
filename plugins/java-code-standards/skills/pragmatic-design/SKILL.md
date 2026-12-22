@@ -2,17 +2,17 @@
 name: pragmatic-design
 description: 'Mandatory design check for every code change. Use for any feature, bug fix, refactor, or review that adds or edits code, even a small one and even when the user does not mention design: decides where knowledge lives (DRY), how deep a module is, what stays hidden, whether a decision is reversible, and which named refactoring fits a smell, without breaking surgical scope. Also use for "refactor this", "clean this up", "code smell", "extract method", "is this abstraction worth it", "too many small classes", "duplicated logic", "technical debt". Use with coding-guidelines, cognitive-driven-development and coupling-analysis.'
 license: MIT
-derived_from: 'wondelai/skills — pragmatic-programmer, software-design-philosophy, refactoring-patterns, clean-code'
+derived_from: 'wondelai/skills — pragmatic-programmer, software-design-philosophy, refactoring-patterns, clean-code, domain-driven-design'
 source_url: 'https://github.com/wondelai/skills'
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Pragmatic Design
 
-> **Attribution.** Adapted from four skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog, licensed under MIT: [`pragmatic-programmer`](https://github.com/wondelai/skills/tree/main/pragmatic-programmer), [`software-design-philosophy`](https://github.com/wondelai/skills/tree/main/software-design-philosophy), [`refactoring-patterns`](https://github.com/wondelai/skills/tree/main/refactoring-patterns) and [`clean-code`](https://github.com/wondelai/skills/tree/main/clean-code). The ideas come from *The Pragmatic Programmer* (Hunt, Thomas), *A Philosophy of Software Design* (Ousterhout), *Refactoring* (Fowler) and *Clean Code* (Martin).
-> **Changes made:** merged the first three into one per-change flow, rewrote the text, resolved the points where the sources contradict each other or the `code-standard.md` rules, and dropped scoring, estimation, knowledge-portfolio and team-process material. From `clean-code`, only command-query separation, side-effect naming, null handling, caller-oriented exceptions, and one word per concept were taken.
+> **Attribution.** Adapted from five skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog, licensed under MIT: [`pragmatic-programmer`](https://github.com/wondelai/skills/tree/main/pragmatic-programmer), [`software-design-philosophy`](https://github.com/wondelai/skills/tree/main/software-design-philosophy), [`refactoring-patterns`](https://github.com/wondelai/skills/tree/main/refactoring-patterns) [`clean-code`](https://github.com/wondelai/skills/tree/main/clean-code) and [`domain-driven-design`](https://github.com/wondelai/skills/tree/main/domain-driven-design). The ideas come from *The Pragmatic Programmer* (Hunt, Thomas), *A Philosophy of Software Design* (Ousterhout), *Refactoring* (Fowler), *Clean Code* (Martin) and *Domain-Driven Design* (Evans).
+> **Changes made:** merged the first three into one per-change flow, rewrote the text, resolved the points where the sources contradict each other or the `code-standard.md` rules, and dropped scoring, estimation, knowledge-portfolio and team-process material. From `clean-code`, only command-query separation, side-effect naming, null handling, caller-oriented exceptions, and one word per concept were taken. From `domain-driven-design`, only the anemic-model check and the entity versus value object distinction.
 
 Design judgment applied to the change in front of you. The other skills in this plugin measure (ICP, coupling, coverage); this one decides: where a piece of knowledge lives, what a module hides, whether a step can be undone, and which transformation fixes a smell.
 
@@ -65,6 +65,8 @@ When the change opens a new path through several layers and the design is uncert
 When a hard case exists, handle it inside the module so callers stay simple.
 
 **Hide decisions.** Each module owns the decisions callers do not need: a format, a protocol, a storage layout, an algorithm. If changing one decision would force edits in two modules, the knowledge has leaked. Typical leaks are a class that reads a format and another that writes it, steps split by execution order ("read, then validate, then save" as three classes that all know the record layout), and getters that expose the internal collection. A hidden side effect is the same problem in reverse: if `checkPassword()` also starts a session, the caller triggers something its name does not announce. Name the effect or separate it.
+
+A business rule belongs to the object whose data it reads. When a service pulls fields out of an entity through getters, decides, and writes them back through setters, the rule is hidden from the type it constrains and tends to be copied into the next service. Put the rule on the entity or value object; the service coordinates the use case (load, call, save) and decides nothing about the domain.
 
 **Keep changes orthogonal.** Ask how many modules must change if the requirement behind this code changes. The answer should be one. Shared mutable state, static singletons, and framework types in domain signatures raise that number.
 

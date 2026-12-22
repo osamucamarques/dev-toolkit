@@ -246,7 +246,7 @@ The planning-discipline sections added in v3.1.0 were informed by the [`brain-ja
 
 ### `java-code-standards` — adapted from wondelai/skills (MIT)
 
-`pragmatic-design` (its `SKILL.md` and `references/smell-map.md`) is adapted from four skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog by **Wondel.ai**, MIT licensed: `pragmatic-programmer`, `software-design-philosophy`, `refactoring-patterns`, and (a few principles only) `clean-code`. The text was rewritten and merged into one per-change flow.
+`pragmatic-design` (its `SKILL.md` and `references/smell-map.md`) is adapted from five skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog by **Wondel.ai**, MIT licensed: `pragmatic-programmer`, `software-design-philosophy`, `refactoring-patterns`, and (a few principles only) `clean-code` and `domain-driven-design`. The text was rewritten and merged into one per-change flow.
 
 ### Three skills under CC BY 4.0, not MIT
 
@@ -256,4 +256,4 @@ The planning-discipline sections added in v3.1.0 were informed by the [`brain-ja
 | `java-code-standards/coupling-analysis` | [`(architecture)/coupling-analysis`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md) |
 | `project-setup/docs-writer` | [`(development)/docs-writer`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/docs-writer/SKILL.md) |
 
-`java-code-standards` also builds on published methodology: Cognitive-Driven Development (ICP) and the three-dimensional coupling model from *Balancing Coupling in Software Design* by Vlad Khononov, plus *The Pragmatic Programmer* (Hunt, Thomas), *A Philosophy of Software Design* (Ousterhout), *Refactoring* (Fowler), and *Clean Code* (Martin). Those are cited in the skills that use them.
+`java-code-standards` also builds on published methodology: Cognitive-Driven Development (ICP) and the three-dimensional coupling model from *Balancing Coupling in Software Design* by Vlad Khononov, plus *The Pragmatic Programmer* (Hunt, Thomas), *A Philosophy of Software Design* (Ousterhout), *Refactoring* (Fowler), *Clean Code* (Martin), and *Domain-Driven Design* (Evans). Those are cited in the skills that use them.

@@ -1,6 +1,6 @@
 # Smell → Refactoring Map
 
-> **Attribution.** Adapted from [`refactoring-patterns`](https://github.com/wondelai/skills/tree/main/refactoring-patterns), [`software-design-philosophy`](https://github.com/wondelai/skills/tree/main/software-design-philosophy) and, for three rows, [`clean-code`](https://github.com/wondelai/skills/tree/main/clean-code) in the [wondelai/skills](https://github.com/wondelai/skills) catalog, licensed under MIT. The smell and refactoring names are from *Refactoring* (Fowler) and *Clean Code* (Martin).
+> **Attribution.** Adapted from [`refactoring-patterns`](https://github.com/wondelai/skills/tree/main/refactoring-patterns), [`software-design-philosophy`](https://github.com/wondelai/skills/tree/main/software-design-philosophy) and, for a few rows, [`clean-code`](https://github.com/wondelai/skills/tree/main/clean-code) and [`domain-driven-design`](https://github.com/wondelai/skills/tree/main/domain-driven-design) in the [wondelai/skills](https://github.com/wondelai/skills) catalog, licensed under MIT. The smell and refactoring names are from *Refactoring* (Fowler) and *Clean Code* (Martin).
 > **Changes made:** reduced to one table per area, added a guard column tied to the Abstraction Gate, `coupling-analysis` and `code-standard.md`, and added the "Too much structure" section.
 
 Read this when a change needs a structural transformation, or when you list smells in the Design notes. Each row names the smell, how to recognize it, the refactoring that answers it, and the guard that stops the refactoring from making things worse.
@@ -43,7 +43,7 @@ Every transformation follows the cycle in SKILL.md §3: tests green, one step, t
 | Smell | Signal | Refactoring | Guard |
 |-------|--------|-------------|-------|
 | Magic number or string | A literal whose meaning is known only from context | Replace with a named constant | Put it in the class that owns the rule, not in a shared `Constants` class. |
-| Primitive Obsession | A `String` or `long` carrying a domain meaning (CPF, money, tenant id) and validated in several places | Replace Primitive with a value object (a `record` with validation in the constructor) | Worth it when the validation or behavior is repeated. One use does not justify a type. |
+| Primitive Obsession | A `String` or `long` carrying a domain meaning (CPF, money, tenant id) and validated in several places | Replace Primitive with a value object (a `record` with validation in the constructor) | Worth it when the validation or behavior is repeated. One use does not justify a type. A value object is defined by its attributes and is immutable; a concept that keeps its identity while its attributes change is an entity, with an ID. |
 | Data Clump | The same group of parameters travels together through several signatures | Introduce Parameter Object | The group needs a name from the domain. |
 | Exposed collection | A getter returns the internal mutable list | Encapsulate Collection (return an unmodifiable view, add intent-revealing mutators) | None. |
 | Long Parameter List | A caller has to supply values the method could obtain itself | Preserve Whole Object; Introduce Parameter Object | Do not hide a dependency inside a wide object just to shorten the list. |
@@ -52,6 +52,7 @@ Every transformation follows the cycle in SKILL.md §3: tests green, one step, t
 
 | Smell | Signal | Refactoring | Guard |
 |-------|--------|-------------|-------|
+| Anemic model | A service reads an entity's fields, applies a business rule, and sets the result back; the entity has only getters and setters | Move Method into the entity or value object that owns the data | Orchestration (load, call, save, publish) stays in the service. Out of scope when the rule is not part of the change: report it. |
 | Feature Envy | A method uses another class's data more than its own | Move Method | Check the coupling direction with `coupling-analysis` when it crosses a package. |
 | Divergent Change | One class is edited for unrelated reasons | Extract Class along the reason for change | Abstraction Gate. |
 | Large Class | Fields and methods form two groups that rarely interact | Extract Class | Abstraction Gate. An ICP of 8–9 with a coherent responsibility is tolerated; do not split it. |

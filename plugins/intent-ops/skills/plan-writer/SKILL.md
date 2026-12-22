@@ -6,7 +6,7 @@ derived_from: 'obra/superpowers — writing-plans'
 source_url: 'https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 3.0.0
+  version: 3.1.0
 ---
 
 # Plan Writer Skill
@@ -276,11 +276,12 @@ this phase decides *how the change is shaped*. Both come before tasks, because a
 written without these decisions forces the implementer to make them one green bar at a time —
 which is how a shape nobody chose gets built.
 
-Four decisions must be settled here:
+Five decisions must be settled here:
 
 | Decision | What to settle |
 |----------|----------------|
 | **Invariant ownership** | Which type owns each business rule. Two types enforcing the same invariant is a defect, not redundancy. |
+| **Aggregate boundary** | What changes together in one transaction. Keep each aggregate small, reach it only through its root, reference other aggregates by ID, and accept eventual consistency between them. Write "n/a" when the change adds no new state. |
 | **Dependency direction** | What may depend on what. Name the architectural rule this respects — and if the change needs an exception, say so here. |
 | **Contract shape** | Public signatures, event payloads, API shapes, and their versioning/compatibility strategy. |
 | **Failure & transaction boundary** | Where errors surface to the caller, what is atomic, what is retryable. |
@@ -316,7 +317,7 @@ Rules for the options:
   alternatives. "Only one option, because `ArchUnitTest.java:34` forbids the alternative" is a
   legitimate answer; silence is not.
 
-Ask one decision at a time. Do not batch four decisions into one message and ask for a single
+Ask one decision at a time. Do not batch the decisions into one message and ask for a single
 approval — a batched approval hides the one the user would have pushed back on.
 
 #### 3.5b — Record the outcome
@@ -532,7 +533,7 @@ were created).
 ## Key Principles
 
 - **Impact before decomposition.** Analyze what the change affects — bounded contexts, contracts, architectural rules, deploy risk — before deciding what files or tasks to create. Doing this in the opposite order turns retrofitting into the plan's design process.
-- **Architecture before decomposition.** Invariant ownership, dependency direction, contracts,
+- **Architecture before decomposition.** Invariant ownership, aggregate boundaries, dependency direction, contracts,
   and failure boundaries are settled in Phase 3.5 — not discovered by the implementer mid-task.
 - **Concrete where it decides something.** Exact paths, exact contracts, exact commands, exact
   expected output. Not exact method bodies — the plan fixes the shape, the implementer fills it.
@@ -561,7 +562,7 @@ were created).
 | "This is standard Spring/JPA, I don't need to open the file" | Standard elsewhere ≠ present here. Repos deviate. Open it. |
 | "The spec implies the design, so I can skip the options" | Implied ≠ decided. A spec fixes behavior, not shape. Present options. |
 | "One approach is clearly best — alternatives would just confuse them" | If alternatives confuse, the requirements are unclear. Clarify, don't conceal. |
-| "I'll batch the four architecture decisions into one approval" | A batched approval hides the one they'd have rejected. One at a time. |
+| "I'll batch the architecture decisions into one approval" | A batched approval hides the one they'd have rejected. One at a time. |
 | "I'll mark it TBD and the implementer will figure it out" | The implementer resolves it one green bar at a time — that's how a shape nobody chose gets built. |
 | "I couldn't find the consumer, so there probably isn't one" | Absence of evidence written as evidence of absence. Name the search or write `ASSUMPTION:`. |
 | "Reading the whole codebase costs too much context" | Reading the *relevant* files is Phase 0.7. Skipping it doesn't save context — it moves the cost to rework. |

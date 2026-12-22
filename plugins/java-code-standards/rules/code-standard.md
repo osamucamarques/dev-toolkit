@@ -89,6 +89,7 @@ Prefer architectures that are **agent-friendly** — as easy for an AI agent to 
 - Public APIs (REST endpoints, service interfaces, event schemas) **MUST NOT** introduce breaking changes without a major version bump.
 - **Breaking changes** (require a version bump): removing or renaming fields, changing types, tightening validation, altering behavior for existing valid inputs.
 - **Additive changes** (safe without a version bump): new optional fields, new endpoints, relaxed validation, new enum values at the end.
+- An event that leaves its bounded context is a published contract and follows the rules above. An event consumed only inside the context may change with the code. Name both in the past tense, after what happened in the domain (`OrderShipped`, not `OrderUpdate`).
 - Deprecate before removing: annotate with `@Deprecated`, document the replacement, and keep the old contract functional for at least one release cycle.
 
 ---

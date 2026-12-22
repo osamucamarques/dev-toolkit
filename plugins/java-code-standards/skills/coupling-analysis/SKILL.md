@@ -6,7 +6,7 @@ derived_from: 'tech-leads-club/agent-skills — (architecture)/coupling-analysis
 source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # Coupling Analysis Skill
@@ -181,7 +181,7 @@ Load `references/report-template.md` for the exact report structure (6.1 Executi
 
 ---
 
-> For Anti-Corruption Layer and Bounded Context integration strategies that implement Contract Coupling at the domain level, see `domain-driven-design`.
+> When a context integrates with a model it does not own, put an Anti-Corruption Layer at the boundary: one adapter that translates the foreign model into this context's own types, so the foreign names and shapes stop there. That is Contract Coupling applied at the domain level.
 
 ---
 

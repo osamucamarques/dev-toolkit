@@ -6,7 +6,7 @@ derived_from: 'tech-leads-club/agent-skills — (development)/coding-guidelines'
 source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/coding-guidelines/SKILL.md'
 metadata:
   author: Samuel Marques
-  version: '1.2.0'
+  version: '1.2.1'
   upstream_author: ale
   upstream_source: 'Karpathy Guidelines'
 ---

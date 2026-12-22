@@ -103,7 +103,7 @@ Task tool (general-purpose):
     - Nothing in the plan is absent from the spec. Behavior the spec never asked for is
       scope creep — name it and quote it.
     - The Impact Analysis table holds real findings, not dashes.
-    - The Architecture Decisions table settles invariant ownership, dependency direction,
+    - The Architecture Decisions table settles invariant ownership, aggregate boundaries, dependency direction,
       contract shape, and failure/transaction boundary — each with the alternative it rejected.
       A decision left to the implementer is a blocking gap, not a detail. The rejected
       alternative must be a real option that was weighed, not one invented afterwards to fill

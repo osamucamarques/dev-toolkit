@@ -1,6 +1,6 @@
 {
   "name": "java-code-standards",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "A coordinated set of five skills and one rule that enforce a consistent Java coding standard. The four code skills (coding-guidelines, pragmatic-design, cognitive-driven-development, coupling-analysis) must always be used together when writing or changing Java code. pragmatic-design is the per-change design check (single home for knowledge, deep modules, reversibility, named refactorings) and reports the smells it leaves untouched. coverage-driven-test-generation runs after code changes to maintain JaCoCo coverage. The code-standard.md rule provides the Definition of Done; /claude-init installs it into .claude/rules/, where it loads for src/**/*.java files, and adds a short ## Java section to CLAUDE.md (format and test commands, English-only code, no reflection) from templates/CLAUDE.section.md.",
   "author": {
     "name": "Samuel Marques"

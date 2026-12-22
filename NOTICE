@@ -92,6 +92,7 @@ skills that use it:
     "A Philosophy of Software Design", John Ousterhout — pragmatic-design
     "Refactoring", Martin Fowler — pragmatic-design
     "Clean Code", Robert C. Martin — pragmatic-design
+    "Domain-Driven Design", Eric Evans — pragmatic-design, plan-writer
 
 
 4. elb-pr/claudikins-kernel — MIT (structural influence, no copied text)
@@ -151,14 +152,15 @@ The MIT notice is reproduced below:
 5. wondelai/skills — MIT
 ------------------------
 
-The `pragmatic-design` skill is adapted from four skills in the Wondel.ai skills catalog
+The `pragmatic-design` skill is adapted from five skills in the Wondel.ai skills catalog
 (https://github.com/wondelai/skills). The text was rewritten and merged into one skill; the
 selection of principles and the smell-to-refactoring organization follow the upstream skills.
 
     java-code-standards/skills/pragmatic-design/SKILL.md
     java-code-standards/skills/pragmatic-design/references/smell-map.md
         <- pragmatic-programmer/, software-design-philosophy/, refactoring-patterns/,
-           clean-code/  (five principles and three smell rows only)
+           clean-code/  (five principles and three smell rows only),
+           domain-driven-design/  (anemic-model check, entity vs. value object)
 
 The MIT notice is reproduced below:
 

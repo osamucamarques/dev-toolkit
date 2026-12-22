@@ -35,6 +35,7 @@ Every PLAN.md must start with this header:
 | Decision | Choice | Why | Alternative rejected |
 |----------|--------|-----|----------------------|
 | Invariant ownership | … | … | … |
+| Aggregate boundary | … | … | … |
 | Dependency direction | … | … | … |
 | Contract shape / versioning | … | … | … |
 | Failure & transaction boundary | … | … | … |
