@@ -26,7 +26,7 @@ plugins/
     ├── rules/
     │   └── <rule-name>.md       # auto-loaded rule (path-scoped)
     ├── settings/
-    │   └── project-settings.md  # one json code block: permissions, sandbox, enabledPlugins (merged by /claude-init)
+    │   └── project-settings.md  # optional, project-setup only: one json code block merged by /claude-init
     └── templates/
         ├── CLAUDE.md            # project-setup only: the CLAUDE.md template /claude-init writes
         └── CLAUDE.section.md    # optional: one "## " section /claude-init adds to CLAUDE.md and keeps in sync
@@ -63,7 +63,7 @@ Skills, commands, and rules are auto-discovered from directory structure — do 
 3. Add a `README.md` describing what the plugin does and everything it runs (hooks, commands, settings)
 4. Add skills under `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`
 5. Add rules under `plugins/<plugin-name>/rules/` if needed
-6. Add `settings/project-settings.md` with a `json` code block holding any permission allowlist entries the skill needs
+6. Do not ship permission allowlists or other settings that approve prompts for the user — the Claude plugin directory rejects them
 7. Register the plugin in `.claude-plugin/marketplace.json`
 8. Update the plugin table in [README.md](README.md)
 
