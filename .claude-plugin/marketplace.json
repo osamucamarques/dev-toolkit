@@ -3,21 +3,24 @@
   "owner": {
     "name": "Samuel Marques"
   },
+  "metadata": {
+    "description": "Claude Code plugins for taking a feature from intent to merged branch: a spec, plan, execute and ship pipeline, workspace setup and codebase mapping, and a Java coding standard."
+  },
   "plugins": [
     {
       "name": "intent-ops",
       "source": "./plugins/intent-ops",
-      "description": "Full delivery pipeline from feature intent to merged branch (a Jira ticket is optional and enriches the flow when present): spec-writer (DDD spec from a description or Jira ticket), plan-writer (vertical slices with an end-to-end Definition of Done, made of TDD tasks), plan-executor (default: single main loop, state in HANDOFF.md survives compaction), task-runner (one subagent per slice with two-stage review), a mandatory independent AC verifier at the end of execution, worktree-setup, tdd-guide, code-reviewer, flow-reviewer (end-to-end flow review that fixes approved root causes), review-receiver, branch-shipper. Skills are model-invocable and chain into each other; every stage stays gated on explicit approval."
+      "description": "Spec → Plan → Execute → Ship pipeline for Claude Code. Writes a SPEC.md from a plain description or an optional Jira ticket, turns it into a plan of vertical slices made of test-first tasks, executes it with progress saved in HANDOFF.md so it survives compaction, and ends with an independent check of every acceptance criterion. Every stage waits for your explicit approval."
     },
     {
       "name": "project-setup",
       "source": "./plugins/project-setup",
-      "description": "Language-agnostic workspace tools: codebase-mapping produces a 7-file docs/codebase/ knowledge base, docs-writer writes and edits documentation files, /claude-init initializes or syncs CLAUDE.md, /commit generates conventional commit messages."
+      "description": "Language-agnostic workspace tools: codebase-mapping writes a 7-file docs/codebase/ knowledge base, docs-writer writes and edits documentation, /claude-init creates or syncs CLAUDE.md, and /commit generates conventional commits. Ships compaction hooks that save a working-tree snapshot before compaction and point Claude at it afterwards."
     },
     {
       "name": "java-code-standards",
       "source": "./plugins/java-code-standards",
-      "description": "Five skills and one rule enforcing a consistent Java coding standard. pragmatic-design runs a design check on every change (DRY as knowledge, deep modules, reversibility, named refactorings) inside surgical scope. ICP is a diagnostic tool, not an architectural driver — semantic cohesion over metric decomposition. Tiers: ≤ 7 ideal, 8–9 tolerated when the Abstraction Gate rejects decomposition, ≥ 10 hard block. Balanced coupling (3D model), MC/DC JaCoCo coverage."
+      "description": "Five skills and one rule that enforce a consistent Java coding standard: a design check on every change, class complexity tiers (ICP ≤ 7 ideal, 8–9 tolerated only when the Abstraction Gate rejects decomposition, ≥ 10 blocked), coupling analysis, and JUnit 5 + Mockito test generation from JaCoCo reports to close missed branches."
     }
   ]
 }

@@ -1,3 +1,7 @@
+---
+description: "Generate a conventional commit message, optionally prefixed with a Jira issue ID, and create the commit."
+---
+
 Generate a conventional commit message following https://www.conventionalcommits.org/en/v1.0.0/ specification, optionally prefixed with a Jira issue ID, and create the commit automatically. The Jira ID is optional — when none is provided, a plain conventional commit is generated.
 
 ## Steps

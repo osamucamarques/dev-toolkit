@@ -2,9 +2,57 @@
 
 [![Claude Code Marketplace](https://img.shields.io/badge/Claude%20Code-Marketplace-6C3EF5?logo=anthropic&logoColor=white)](https://github.com/osamucamarques/dev-toolkit)
 
-A plugin marketplace for Claude Code. Each plugin is a self-contained directory under `plugins/` with a `plugin.json` manifest, one or more skills, and optional rules and settings.
+Take a feature from intent to merged branch in Claude Code without losing the thread: a formal spec, a plan of vertical slices, test-first execution, and an independent check of every acceptance criterion — with your approval required at every stage.
 
-> **Third-party skills.** Some skills here are derived from other open-source projects — [obra/superpowers](https://github.com/obra/superpowers) (MIT), [wondelai/skills](https://github.com/wondelai/skills) (MIT), and the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog (CC BY 4.0). Their licenses are respected: each derived file carries an inline attribution and `derived_from` / `source_url` frontmatter, and the full notices are in [NOTICE](NOTICE). See [License](#license) for details.
+Three plugins, installable together or on their own:
+
+- **[`intent-ops`](plugins/intent-ops/)** — the Spec → Plan → Execute → Ship pipeline. Works from a plain description; a Jira ticket is optional. Progress lives in `HANDOFF.md`, so a context compaction resumes from disk, not from the summary. Claims about your codebase carry a `path:line` citation, and unverified beliefs are written down as labelled assumptions.
+- **[`project-setup`](plugins/project-setup/)** — workspace tools for any language: a 7-file codebase knowledge base, `CLAUDE.md` initialization and sync, conventional commits, and compaction hooks.
+- **[`java-code-standards`](plugins/java-code-standards/)** — a Java coding standard Claude applies on every change: design check, class complexity limits, coupling analysis, and JaCoCo-driven test generation.
+
+Some skills are derived from other open-source projects; attributions are in [License](#license) and [NOTICE](NOTICE).
+
+---
+
+## Installing Plugins
+
+### Step 1 — add or update the marketplace
+
+First time (one-time per machine):
+
+```
+/plugin marketplace add https://github.com/osamucamarques/dev-toolkit.git
+```
+
+Already added — pull the latest:
+
+```
+/plugin marketplace update dev-toolkit
+```
+
+### Step 2 — install plugins into your project
+
+```
+/plugin install project-setup@dev-toolkit
+/plugin install java-code-standards@dev-toolkit
+/plugin install intent-ops@dev-toolkit
+```
+
+Run these commands inside the target project's Claude Code session. For non-Java projects, skip `java-code-standards`.
+
+### Alternative — skills only, via the skills CLI
+
+```
+npx skills add osamucamarques/dev-toolkit
+```
+
+This installs the skills only. The `/claude-init` and `/commit` commands, the compaction hooks, the `code-standard.md` rule, and the plugin settings ship only with the plugins, so use the marketplace install above for the full workflow.
+
+### Skill activation
+
+Skills activate automatically when Claude detects a matching user prompt. See each skill's `description` frontmatter for trigger conditions.
+
+Claude Code does not load a plugin's `rules/` directory itself. `/claude-init` copies each installed plugin's `rules/*.md` into the project's `.claude/rules/`, where they load whenever Claude works with files matching the rule's `paths` glob.
 
 ---
 
@@ -40,91 +88,6 @@ Step-by-step guides for using the plugin stack from first setup through shipping
 | [`intent-ops`](plugins/intent-ops/) | product-engineering | `spec-writer` `retro-spec` `plan-writer` `plan-executor` `task-runner` `tdd-guide` `code-reviewer` `flow-reviewer` `worktree-setup` `branch-shipper` `review-receiver` | Full Spec → Plan → Execute → Ship pipeline. Produces SPEC.md from a plain description or a Jira ticket (or from existing code via `retro-spec`), PLAN.md from specs, and executes it in a single main loop by vertical slices, with state persisted in `HANDOFF.md` so it survives compaction and a mandatory independent AC verifier at the end (or one subagent per slice with two-stage review). Evidence discipline throughout: cited claims, labelled assumptions, and architecture decisions offered as options rather than announced. Atlassian MCP is optional (enables Jira/Confluence sync). |
 | [`project-setup`](plugins/project-setup/) | workspace | `codebase-mapping` `docs-writer` | Language-agnostic workspace tools: codebase documentation, project initialization, and conventional commit generation. The `CLAUDE.md` it writes includes Compaction Survival, Change Discipline, and Evidence Discipline sections, synced idempotently on later runs. Ships compaction hooks: PreCompact saves a working-tree snapshot to `.claude/handoff-snapshot.md`, and SessionStart (`compact`) tells Claude to read it and `HANDOFF.md`. |
 | [`java-code-standards`](plugins/java-code-standards/) | code-quality | `coding-guidelines` `pragmatic-design` `cognitive-driven-development` `coupling-analysis` `coverage-driven-test-generation` | Coordinated set of five skills + one rule enforcing a consistent Java coding standard: per-change design check, ICP ≤ 7, balanced coupling, MC/DC JaCoCo coverage. |
-
----
-
-## Plugin Structure
-
-```
-.claude-plugin/
-└── marketplace.json             # marketplace index (required)
-LICENSE                          # MIT
-NOTICE                           # third-party attributions (see License below)
-plugins/
-└── <plugin-name>/
-    ├── .claude-plugin/
-    │   └── plugin.json          # manifest (required)
-    ├── skills/
-    │   └── <skill-name>/
-    │       ├── SKILL.md         # skill instructions + frontmatter
-    │       └── references/      # files the skill loads on demand
-    │           └── <name>.md    # prompt templates, checklists, output templates
-    ├── commands/
-    │   └── <command>.md         # slash command; filename is the command name
-    ├── rules/
-    │   └── <rule-name>.md       # auto-loaded rule (path-scoped)
-    ├── settings/
-    │   └── settings.json        # permissions, sandbox, enabledPlugins (merged by /claude-init)
-    └── templates/
-        ├── CLAUDE.md            # project-setup only: the CLAUDE.md template /claude-init writes
-        └── CLAUDE.section.md    # optional: one "## " section /claude-init adds to CLAUDE.md and keeps in sync
-```
-
-Skills, commands, and rules are auto-discovered from directory structure — do not list them in the manifest. A `references/` file is never auto-loaded; the `SKILL.md` names it and the agent reads it only when the workflow reaches that point.
-
-### .claude-plugin/plugin.json fields
-
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | yes | Unique plugin identifier (kebab-case) |
-| `version` | yes | SemVer string |
-| `description` | yes | What the plugin does and when to use it |
-| `author` | yes | Object with a `name` field (`email` optional) |
-
-### SKILL.md frontmatter fields
-
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | yes | Must match the skill's directory name |
-| `description` | yes | When to use and when *not* to use — this is what triggers the skill |
-| `license` | yes | `MIT`, or the upstream license when the skill is derived |
-| `disable-model-invocation` | no | `true` makes the skill user-invoked only, via `/<plugin>:<skill>` |
-| `derived_from`, `source_url` | when derived | Upstream identifier and a permanent link to the exact file |
-| `metadata.author`, `metadata.version` | yes | Author name and the skill's own SemVer |
-
----
-
-## Installing Plugins
-
-### Step 1 — add or update the marketplace
-
-First time (one-time per machine):
-
-```
-/plugin marketplace add https://github.com/osamucamarques/dev-toolkit.git
-```
-
-Already added — pull the latest:
-
-```
-/plugin marketplace update dev-toolkit
-```
-
-### Step 2 — install plugins into your project
-
-```
-/plugin install project-setup@dev-toolkit
-/plugin install java-code-standards@dev-toolkit
-/plugin install intent-ops@dev-toolkit
-```
-
-Run these commands inside the target project's Claude Code session. For non-Java projects, skip `java-code-standards`.
-
-### Skill activation
-
-Skills activate automatically when Claude detects a matching user prompt. See each skill's `description` frontmatter for trigger conditions.
-
-Claude Code does not load a plugin's `rules/` directory itself. `/claude-init` copies each installed plugin's `rules/*.md` into the project's `.claude/rules/`, where they load whenever Claude works with files matching the rule's `paths` glob.
 
 ---
 
@@ -189,7 +152,7 @@ Each authoring skill also ships a multi-pass reviewer prompt in `references/`, u
 
 ---
 
-### java-code-standard
+### java-code-standards
 
 Five coordinated skills + one rule. The four code skills must always be used together when writing or changing Java code:
 
@@ -197,7 +160,7 @@ Five coordinated skills + one rule. The four code skills must always be used tog
 |-------|---------|
 | `coding-guidelines` | Behavioral rules: think before coding, simplicity first, surgical changes, goal-driven execution |
 | `pragmatic-design` | Design check on every change: one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell. Keeps the diff surgical and reports untouched smells as Design notes |
-| `cognitive-driven-development` | Measures ICP per class; enforces ≤ 7 hard limit; guides refactoring strategies |
+| `cognitive-driven-development` | Measures ICP per class: ≤ 7 ideal, 8–9 tolerated only when the Abstraction Gate rejects decomposition, ≥ 10 hard block; guides refactoring strategies |
 | `coupling-analysis` | Three-dimensional coupling model (strength × distance × volatility); classifies Intrusive / Functional / Model / Contract coupling |
 | `coverage-driven-test-generation` | JaCoCo XML analysis → MC/DC JUnit 5 + Mockito test generation with boundary values; real objects, mocks only for infrastructure (DB, HTTP, messaging, disk, external SDKs), no `any()` matchers; reuses a fresh report instead of regenerating it; prioritizes partial branches first |
 
@@ -207,24 +170,7 @@ The `code-standard.md` rule (installed into `.claude/rules/` by `/claude-init`, 
 
 ## Contributing
 
-1. Create a new directory under `plugins/<plugin-name>/`
-2. Add `.claude-plugin/plugin.json` with `name`, `version`, `description`, and `author` (object)
-3. Add skills under `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`
-4. Add rules under `plugins/<plugin-name>/rules/` if needed
-5. Add `settings/settings.json` with any permission allowlist entries the skill needs
-6. Register the plugin in `.claude-plugin/marketplace.json`
-7. Update this README's plugin table
-
-### If a skill is adapted from someone else's work
-
-Adapting an existing skill is welcome — reinventing a good prompt is waste. Attribution is not optional, though, and it is easy to lose track of once a file has been edited a few times. When any part of a skill comes from another project:
-
-1. Add `derived_from` and `source_url` to the `SKILL.md` frontmatter — `source_url` must link the exact upstream file, pinned to a tag or commit if the path is unstable.
-2. Add an attribution blockquote directly under the file's H1, naming the upstream author, its license, and **what you changed**. Several licenses require the "indicate changes" part, so write it even when it feels obvious.
-3. Set `license` to the upstream license if it is more restrictive than MIT. A CC BY 4.0 upstream stays CC BY 4.0 — it does not become MIT because it now lives here.
-4. Add the file to [NOTICE](NOTICE), under the existing entry for that upstream or a new one.
-
-The same applies to `references/` files, which is where derivation is easiest to miss — a prompt template copied into `references/` needs the same treatment as a `SKILL.md`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the plugin structure, the manifest and frontmatter fields, how to add a plugin, and the attribution rules for skills adapted from other projects.
 
 ---
 

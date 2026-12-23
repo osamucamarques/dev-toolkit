@@ -1,3 +1,7 @@
+---
+description: "Initialize or sync the project's CLAUDE.md, .claude/settings.json, and .claude/rules/, then offer to map the codebase."
+---
+
 Initialize or sync the project's `CLAUDE.md`, `.claude/settings.json`, and `.claude/rules/`, then offer to map the codebase.
 
 - **First run (no `CLAUDE.md`):** creates the file from `templates/CLAUDE.md` plus the `templates/CLAUDE.section.md` of each installed plugin that ships one, merges installed plugins' settings and rules into `.claude/`, then asks whether to run `codebase-mapping`.
