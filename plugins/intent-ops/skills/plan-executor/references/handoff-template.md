@@ -1,8 +1,8 @@
 # HANDOFF.md Template
 
 `HANDOFF.md` lives at the root of the working tree the plan is executed in (the worktree, when
-one is used). It is the execution state that survives compaction: the `project-setup` hooks
-point Claude at it after every compaction. The conversation is volatile; this file, the PLAN.md
+one is used). It is the execution state that survives compaction: the executor reads it
+again after every compaction. The conversation is volatile; this file, the PLAN.md
 checkboxes, and the commits are not.
 
 **Rules**

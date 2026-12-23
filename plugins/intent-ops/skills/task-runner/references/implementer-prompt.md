@@ -95,7 +95,7 @@ Task tool (general-purpose):
        with that task's subtask key:
        `[JIRA-SUBTASK-KEY]: feat: your message` (e.g. `PROJ-1235: feat: add tenant validation`)
        If no subtask key was provided, use conventional commit format without the prefix.
-       If the `/commit` skill is available, invoke it and pass the subtask key as prefix context.
+       If a commit command or skill is available, invoke it and pass the subtask key as prefix context.
     Then, after the last task:
     5. Run the slice's Definition of Done command and paste its summary line. If it fails, the
        slice is not done — fix it (observed red for any new behavior) and re-run.

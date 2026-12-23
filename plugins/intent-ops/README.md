@@ -2,13 +2,6 @@
 
 A Spec → Plan → Execute → Ship pipeline for Claude Code. It takes a feature from a plain description (a Jira ticket is optional) to a merged branch, and waits for your explicit approval at every stage.
 
-## Install
-
-```
-/plugin marketplace add https://github.com/osamucamarques/dev-toolkit.git
-/plugin install intent-ops@dev-toolkit
-```
-
 ## Skills
 
 | Skill | What it does |
@@ -16,7 +9,7 @@ A Spec → Plan → Execute → Ship pipeline for Claude Code. It takes a featur
 | `spec-writer` | Writes a formal `SPEC.md` from a plain description or a Jira ticket, through a one-question-at-a-time interview |
 | `retro-spec` | Writes a `SPEC.md` from existing code, for code-first or retroactive documentation |
 | `plan-writer` | Turns an approved spec into a `PLAN.md` of vertical slices, each with an end-to-end Definition of Done test and test-first tasks |
-| `plan-executor` | The default executor: one main loop per feature, with progress saved in `PLAN.md` checkboxes, commits, and `HANDOFF.md` so it survives compaction |
+| `plan-executor` | The default executor: one main loop per feature, with progress saved in `PLAN.md` checkboxes, commits, and `HANDOFF.md`, so work can resume from disk after a compaction |
 | `task-runner` | Alternative executor: one fresh subagent per slice, with spec compliance and code quality reviews |
 | `tdd-guide` | No behavior ships without a test that was observed failing for the right reason |
 | `code-reviewer` | Dispatches focused reviewer subagents; re-reviews check only the previous findings and the fix diff |
@@ -38,9 +31,9 @@ The skills are model-invocable and chain into each other: say "spec this out", a
 - **Push and pull request, only when you choose it.** If you pick the pull-request option in `branch-shipper`, Claude runs `git push -u origin <branch>` and `gh pr create`.
 - **Atlassian MCP (optional).** When you have the Atlassian connector configured and pass a Jira key, `spec-writer` reads the Jira issue and can publish the spec to Confluence, and `plan-writer` can create Jira subtasks. Without the connector the whole pipeline runs from your description and the codebase.
 
-## Works best with
+## Usage
 
-`project-setup` adds `/commit` and the compaction hooks that point Claude back at `HANDOFF.md` after a compaction. See the [workflow guides](https://github.com/osamucamarques/dev-toolkit/blob/main/docs/workflows).
+The plugin works on its own. Step-by-step guides are in the [workflow guides](https://github.com/osamucamarques/dev-toolkit/blob/main/docs/workflows).
 
 ## License
 

@@ -192,7 +192,7 @@ WORKTREE_PATH=$(git rev-parse --show-toplevel)
 - **Worktree path is under `.worktrees/` or `worktrees/`** — we own it. `git worktree remove`
   refuses a worktree with untracked files. Run `git status --porcelain --untracked-files=all`:
   if the only untracked files are the execution-state files `HANDOFF.md` and
-  `.claude/handoff-snapshot.md` (written by the executors and the `project-setup` hooks),
+  `.claude/handoff-snapshot.md` (written by the executors and by compaction hooks, when present),
   delete those two files. If anything else is untracked or modified (for example an uncommitted
   PLAN.md or SPEC.md), show the list to the user and ask — never force the removal. Then:
   ```bash

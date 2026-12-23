@@ -139,7 +139,7 @@ Execute slices sequentially in plan order; inside a slice, tasks in plan order.
 5. Commit at the checkpoint specified by the plan:
    - **With Jira task mapping:** `JIRA-SUBTASK-KEY: <conventional message>` (e.g. `PROJ-1235: feat: add tenant validation`)
    - **Without Jira task mapping:** `<conventional message>` (e.g. `feat: add tenant validation`)
-   - If the `/commit` skill is available in the session, invoke it — pass the subtask key as prefix context.
+   - If a commit command or skill is available in the session, invoke it — pass the subtask key as prefix context.
 6. **Persist the state** (the STATE ON DISK gate):
    - Tick `- [x] **Task N done**` in PLAN.md. If PLAN.md is tracked by git, stage the tick in
      the task's commit (`git add` it with the task files) so checkboxes and commits never
@@ -186,9 +186,9 @@ Never guess, adapt, or force through blockers. Pause and ask.
 
 #### After a compaction
 
-The `project-setup` hooks point you at `HANDOFF.md` and `.claude/handoff-snapshot.md`. Read
-both, then re-read the active PLAN.md and SPEC.md they name and resume from the first unticked
-task — from those files, not from the compaction summary. If the snapshot shows uncommitted
+Read `HANDOFF.md` and, when it exists, `.claude/handoff-snapshot.md`,
+then re-read the active PLAN.md and SPEC.md they name and resume from the first unticked
+task — from those files, not from the compaction summary. If a snapshot shows uncommitted
 changes, they belong to the task in progress: inspect them before continuing.
 
 If the user reports that this session is degrading or costing too much, offer to hand the

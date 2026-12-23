@@ -1,7 +1,7 @@
 {
   "name": "intent-ops",
-  "version": "4.0.3",
-  "description": "Spec → Plan → Execute → Ship pipeline for Claude Code. Writes a SPEC.md from a plain description or an optional Jira ticket, turns it into a plan of vertical slices made of test-first tasks, executes it with progress saved in HANDOFF.md so it survives compaction, and ends with an independent check of every acceptance criterion. Every stage waits for your explicit approval.",
+  "version": "4.0.4",
+  "description": "Spec → Plan → Execute → Ship pipeline for Claude Code. Writes a SPEC.md from a plain description or an optional Jira ticket, turns it into a plan of vertical slices made of test-first tasks, executes it with progress saved in HANDOFF.md, PLAN.md checkboxes and commits so work can resume from disk after a context compaction, and ends with an independent check of every acceptance criterion. Every stage waits for your explicit approval.",
   "author": {
     "name": "Samuel Marques"
   }
