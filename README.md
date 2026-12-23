@@ -1,6 +1,7 @@
 # dev-toolkit
 
 [![Claude Code Marketplace](https://img.shields.io/badge/Claude%20Code-Marketplace-6C3EF5?logo=anthropic&logoColor=white)](https://github.com/osamucamarques/dev-toolkit)
+[![skills.sh](https://skills.sh/b/osamucamarques/dev-toolkit)](https://skills.sh/osamucamarques/dev-toolkit)
 
 Take a feature from intent to merged branch in Claude Code without losing the thread: a formal spec, a plan of vertical slices, test-first execution, and an independent check of every acceptance criterion — with your approval required at every stage.
 
