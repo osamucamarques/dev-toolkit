@@ -49,11 +49,11 @@ Confirm: "`CLAUDE.md` synced — managed sections updated; plugin sections: <hea
 
 ### 3. Sync `.claude/settings.json` and `.claude/rules/` from installed plugins
 
-Every plugin in this marketplace may ship a `settings/settings.json` (permissions, sandbox, the marketplace registration, and the plugins it enables for the team) and a `rules/` directory (path-scoped rules). Claude Code does not load either from a plugin directly, so this step copies them into the project. Run it on every `claude-init` run, not just the first.
+Every plugin in this marketplace may ship a `settings/project-settings.md` (a Markdown file whose single `json` code block holds permissions, sandbox, the marketplace registration, and the plugins it enables for the team) and a `rules/` directory (path-scoped rules). Claude Code does not load either from a plugin directly, so this step copies them into the project. Run it on every `claude-init` run, not just the first.
 
 1. **Use the plugins found in step 1.1** — only those installed for this project.
-2. **Collect each matched plugin's files.** For each matched entry, read `<installPath>/settings/settings.json` and every `<installPath>/rules/*.md` that exist (skip silently if absent).
-3. **Deep-merge every collected settings.json into the project's `.claude/settings.json`**, creating `.claude/settings.json` (and the `.claude/` directory) if it doesn't exist yet:
+2. **Collect each matched plugin's files.** For each matched entry, read the `json` code block of `<installPath>/settings/project-settings.md` and every `<installPath>/rules/*.md` that exist (skip silently if absent). If a plugin has no `settings/project-settings.md` but has a `settings/settings.json` (plugin versions released before the Markdown format), read that file instead. If the code block is not valid JSON, stop and report the plugin and the parse error instead of merging a partial result.
+3. **Deep-merge every collected settings object into the project's `.claude/settings.json`**, creating `.claude/settings.json` (and the `.claude/` directory) if it doesn't exist yet:
    - Merge objects key by key, recursing into nested objects (e.g. `permissions`, `sandbox`, `sandbox.network`, `sandbox.filesystem`).
    - For array values (e.g. `permissions.allow`, `permissions.ask`, `permissions.deny`, `sandbox.filesystem.denyRead`, `sandbox.excludedCommands`, `sandbox.network.allowedDomains`), take the union and de-duplicate — never drop an existing entry and never add a duplicate.
    - For scalar values (e.g. `effortLevel`, `alwaysThinkingEnabled`, `sandbox.enabled`) that already exist in the project's `.claude/settings.json`, **keep the project's existing value** — plugin defaults only fill in keys the project hasn't set.

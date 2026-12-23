@@ -26,7 +26,7 @@ plugins/
     ├── rules/
     │   └── <rule-name>.md       # auto-loaded rule (path-scoped)
     ├── settings/
-    │   └── settings.json        # permissions, sandbox, enabledPlugins (merged by /claude-init)
+    │   └── project-settings.md  # one json code block: permissions, sandbox, enabledPlugins (merged by /claude-init)
     └── templates/
         ├── CLAUDE.md            # project-setup only: the CLAUDE.md template /claude-init writes
         └── CLAUDE.section.md    # optional: one "## " section /claude-init adds to CLAUDE.md and keeps in sync
@@ -51,7 +51,7 @@ Skills, commands, and rules are auto-discovered from directory structure — do 
 | `description` | yes | When to use and when *not* to use — this is what triggers the skill |
 | `license` | yes | `MIT`, or the upstream license when the skill is derived |
 | `disable-model-invocation` | no | `true` makes the skill user-invoked only, via `/<plugin>:<skill>` |
-| `derived_from`, `source_url` | when derived | Upstream identifier and a permanent link to the exact file |
+| `metadata.derived_from`, `metadata.source_url` | when derived | Upstream identifier and a permanent link to the exact file |
 | `metadata.author`, `metadata.version` | yes | Author name and the skill's own SemVer |
 
 ---
@@ -63,7 +63,7 @@ Skills, commands, and rules are auto-discovered from directory structure — do 
 3. Add a `README.md` describing what the plugin does and everything it runs (hooks, commands, settings)
 4. Add skills under `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`
 5. Add rules under `plugins/<plugin-name>/rules/` if needed
-6. Add `settings/settings.json` with any permission allowlist entries the skill needs
+6. Add `settings/project-settings.md` with a `json` code block holding any permission allowlist entries the skill needs
 7. Register the plugin in `.claude-plugin/marketplace.json`
 8. Update the plugin table in [README.md](README.md)
 
@@ -71,7 +71,7 @@ Skills, commands, and rules are auto-discovered from directory structure — do 
 
 Adapting an existing skill is welcome — reinventing a good prompt is waste. Attribution is not optional, though, and it is easy to lose track of once a file has been edited a few times. When any part of a skill comes from another project:
 
-1. Add `derived_from` and `source_url` to the `SKILL.md` frontmatter — `source_url` must link the exact upstream file, pinned to a tag or commit if the path is unstable.
+1. Add `derived_from` and `source_url` under `metadata` in the `SKILL.md` frontmatter — `source_url` must link the exact upstream file, pinned to a tag or commit if the path is unstable.
 2. Add an attribution blockquote directly under the file's H1, naming the upstream author, its license, and **what you changed**. Several licenses require the "indicate changes" part, so write it even when it feels obvious.
 3. Set `license` to the upstream license if it is more restrictive than MIT. A CC BY 4.0 upstream stays CC BY 4.0 — it does not become MIT because it now lives here.
 4. Add the file to [NOTICE](NOTICE), under the existing entry for that upstream or a new one.

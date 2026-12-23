@@ -31,7 +31,7 @@ The four code skills are meant to be used together when writing or changing Java
 
 - **No hooks, no scripts, no MCP servers.** The plugin is skills, one rule, one `CLAUDE.md` section template, and one settings file.
 - **Gradle, through Claude.** The skills ask Claude to run your project's own Gradle tasks, such as `./gradlew test` and `./gradlew jacocoTestReport`. Gradle may download your project's dependencies as it normally does.
-- **`settings/settings.json`.** A permission allowlist for those Gradle tasks plus `grep -rn` and `find src`, merged into your project settings by `/claude-init`.
+- **`settings/project-settings.md`.** A permission allowlist for those Gradle tasks plus `grep -rn` and `find src`, merged into your project settings by `/claude-init`.
 
 ## License
 

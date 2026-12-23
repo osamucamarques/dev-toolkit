@@ -2,11 +2,11 @@
 name: coupling-analysis
 description: 'Java coupling measurement using strength x distance x volatility model. Classifies coupling (intrusive/functional/model/contract) and calculates MAINTENANCE_EFFORT. Use when a module has many dependencies, deciding to extract/merge modules, evaluating cross-service coupling, or coding-guidelines requires a coupling check. Use with coding-guidelines, pragmatic-design and cognitive-driven-development.'
 license: CC-BY-4.0
-derived_from: 'tech-leads-club/agent-skills — (architecture)/coupling-analysis'
-source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md'
 metadata:
   author: Samuel Marques
   version: 1.0.2
+  derived_from: 'tech-leads-club/agent-skills — (architecture)/coupling-analysis'
+  source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md'
 ---
 
 # Coupling Analysis Skill

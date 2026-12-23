@@ -2,13 +2,13 @@
 name: coding-guidelines
 description: 'Mandatory DoD checklist for every code change. Use for any feature, bug fix, refactor, or modification. Coordinates the Java set: pragmatic-design (design check), cognitive-driven-development (ICP <= 7), coupling-analysis, and coverage-driven-test-generation. Enforces simplicity-first and surgical-change rules.'
 license: CC-BY-4.0
-derived_from: 'tech-leads-club/agent-skills — (development)/coding-guidelines'
-source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/coding-guidelines/SKILL.md'
 metadata:
   author: Samuel Marques
   version: '1.2.1'
   upstream_author: ale
   upstream_source: 'Karpathy Guidelines'
+  derived_from: 'tech-leads-club/agent-skills — (development)/coding-guidelines'
+  source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/coding-guidelines/SKILL.md'
 ---
 
 # Coding Guidelines

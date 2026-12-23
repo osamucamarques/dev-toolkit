@@ -178,7 +178,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the plugin structure, the manifest an
 
 [MIT](LICENSE) © Samuel Marques — with the third-party attributions below. See [NOTICE](NOTICE) for the full notices and the complete file-by-file list.
 
-Every derived file carries an inline attribution blockquote plus `derived_from` / `source_url` frontmatter naming its upstream and the changes made. The one structural-influence credit below has no such frontmatter — there is no copied text to mark — so [NOTICE](NOTICE) is the whole of that attribution.
+Every derived file carries an inline attribution blockquote plus `metadata.derived_from` / `metadata.source_url` frontmatter naming its upstream and the changes made. The one structural-influence credit below has no such frontmatter — there is no copied text to mark — so [NOTICE](NOTICE) is the whole of that attribution.
 
 ### `intent-ops` — derived from obra/superpowers (MIT)
 

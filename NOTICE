@@ -2,7 +2,7 @@ dev-toolkit — third-party notices
 =================================
 
 This marketplace contains work derived from, or informed by, the projects below. Each
-derived file also carries an inline attribution blockquote and `derived_from` / `source_url`
+derived file also carries an inline attribution blockquote and `metadata.derived_from` / `metadata.source_url`
 frontmatter naming its upstream and the changes made. Section 4 is a structural influence
 with no copied text, so the files it lists carry no such frontmatter — this notice is the
 whole of that attribution.

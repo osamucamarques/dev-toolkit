@@ -1,6 +1,6 @@
 {
   "name": "java-code-standards",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "Five skills and one rule that enforce a consistent Java coding standard: a design check on every change, class complexity tiers (ICP ≤ 7 ideal, 8–9 tolerated only when the Abstraction Gate rejects decomposition, ≥ 10 blocked), coupling analysis, and JUnit 5 + Mockito test generation from JaCoCo reports to close missed branches.",
   "author": {
     "name": "Samuel Marques"

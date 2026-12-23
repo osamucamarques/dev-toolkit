@@ -37,7 +37,7 @@ The skills are model-invocable and chain into each other: say "spec this out", a
 - **Git and your project's test commands.** The skills ask Claude to create worktrees and branches, commit after each task, and run your tests.
 - **Push and pull request, only when you choose it.** If you pick the pull-request option in `branch-shipper`, Claude runs `git push -u origin <branch>` and `gh pr create`.
 - **Atlassian MCP (optional).** When you have the Atlassian connector configured and pass a Jira key, `spec-writer` reads the Jira issue and can publish the spec to Confluence, and `plan-writer` can create Jira subtasks. Without the connector the whole pipeline runs from your description and the codebase.
-- **`settings/settings.json`.** A permission allowlist for Atlassian MCP tools (reading and searching issues, creating issues, commenting on and transitioning issues, creating Confluence pages), merged into your project settings by `/claude-init` from the `project-setup` plugin.
+- **`settings/project-settings.md`.** A permission allowlist for Atlassian MCP tools (reading and searching issues, creating issues, commenting on and transitioning issues, creating Confluence pages), merged into your project settings by `/claude-init` from the `project-setup` plugin.
 
 ## Works best with
 

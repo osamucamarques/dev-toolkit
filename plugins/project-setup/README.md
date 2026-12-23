@@ -28,7 +28,7 @@ The `CLAUDE.md` that `/claude-init` writes includes Compaction Survival, Change 
   - Neither script makes a network request.
 - **`/commit` creates a git commit** in your repository. It does not push.
 - **`/claude-init` writes to your project**: `CLAUDE.md`, `.claude/settings.json`, and `.claude/rules/`.
-- **`settings/settings.json`**, merged by `/claude-init` into the project's `.claude/settings.json` together with the settings of the other plugins from this marketplace installed in the project. Lists are merged without dropping your entries, and a value your project already sets is kept, except `autoMemoryEnabled`, which is set to `true`. The file contains:
+- **`settings/project-settings.md`**, merged by `/claude-init` into the project's `.claude/settings.json` together with the settings of the other plugins from this marketplace installed in the project. Lists are merged without dropping your entries, and a value your project already sets is kept, except `autoMemoryEnabled`, which is set to `true`. The file contains:
   - this marketplace registered with auto-update, and the `skill-creator` plugin from `claude-plugins-official` enabled;
   - the sandbox enabled with `autoAllowBashIfSandboxed: true` (sandboxed Bash commands run without a prompt), `./gradlew` excluded from the sandbox, and credential directories such as `~/.ssh` and `~/.aws` denied for reading;
   - `autoMemoryEnabled: true` and `alwaysThinkingEnabled: false`;

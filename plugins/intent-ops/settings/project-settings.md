@@ -1,3 +1,8 @@
+# Project settings for intent-ops
+
+`/claude-init` (from the `project-setup` plugin) merges the JSON below into the project's `.claude/settings.json`. Claude Code does not load this file itself.
+
+```json
 {
   "enabledPlugins": {
     "intent-ops@dev-toolkit": true
@@ -18,3 +23,4 @@
     ]
   }
 }
+```

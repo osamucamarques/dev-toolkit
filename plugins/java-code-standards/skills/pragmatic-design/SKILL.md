@@ -2,11 +2,11 @@
 name: pragmatic-design
 description: 'Mandatory design check for every code change. Use for any feature, bug fix, refactor, or review that adds or edits code, even a small one and even when the user does not mention design: decides where knowledge lives (DRY), how deep a module is, what stays hidden, whether a decision is reversible, and which named refactoring fits a smell, without breaking surgical scope. Also use for "refactor this", "clean this up", "code smell", "extract method", "is this abstraction worth it", "too many small classes", "duplicated logic", "technical debt". Use with coding-guidelines, cognitive-driven-development and coupling-analysis.'
 license: MIT
-derived_from: 'wondelai/skills — pragmatic-programmer, software-design-philosophy, refactoring-patterns, clean-code, domain-driven-design'
-source_url: 'https://github.com/wondelai/skills'
 metadata:
   author: Samuel Marques
   version: 1.2.0
+  derived_from: 'wondelai/skills — pragmatic-programmer, software-design-philosophy, refactoring-patterns, clean-code, domain-driven-design'
+  source_url: 'https://github.com/wondelai/skills'
 ---
 
 # Pragmatic Design

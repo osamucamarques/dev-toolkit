@@ -1,3 +1,8 @@
+# Project settings for project-setup
+
+`/claude-init` (from the `project-setup` plugin) merges the JSON below into the project's `.claude/settings.json`. Claude Code does not load this file itself.
+
+```json
 {
   "extraKnownMarketplaces": {
     "dev-toolkit": {
@@ -104,3 +109,4 @@
     }
   }
 }
+```
