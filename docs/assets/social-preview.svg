@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Ubuntu, DejaVu Sans, sans-serif">
+  <rect width="1280" height="640" fill="#0F1117"/>
+  <rect width="1280" height="10" fill="#7C4DFF"/>
+  <text x="80" y="190" font-size="104" font-weight="bold" fill="#fff">dev-toolkit</text>
+  <text x="80" y="268" font-size="42" fill="#C9CDD8">Spec → Plan → Execute → Ship, for Claude Code</text>
+  <text x="80" y="328" font-size="30" fill="#8B90A0">Approval at every stage. Evidence for every claim.</text>
+  <g transform="translate(80 412) scale(0.125)">
+    <rect width="1024" height="1024" rx="200" fill="#7C4DFF"/>
+    <g fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M212 512 H820"/>
+    <path d="M712 380 L852 512 L712 644"/>
+    <circle cx="212" cy="512" r="68" fill="#fff" stroke="none"/>
+    <circle cx="412" cy="512" r="68" fill="#fff" stroke="none"/>
+    <circle cx="612" cy="512" r="68" fill="#fff" stroke="none"/>
+    </g>
+  </g>
+  <text x="232" y="488" font-size="30" font-weight="bold" fill="#E6E8EE">intent-ops</text>
+  <g transform="translate(410 412) scale(0.125)">
+    <rect width="1024" height="1024" rx="200" fill="#14B8A6"/>
+    <g fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M192 344 a40 40 0 0 1 40 -40 H420 l72 80 H792 a40 40 0 0 1 40 40 V720 a40 40 0 0 1 -40 40 H232 a40 40 0 0 1 -40 -40 Z"/>
+    <path d="M512 508 V580 M392 660 V620 a40 40 0 0 1 40 -40 H592 a40 40 0 0 1 40 40 V660" stroke-width="36"/>
+    <circle cx="512" cy="492" r="36" fill="#fff" stroke="none"/>
+    <circle cx="392" cy="668" r="36" fill="#fff" stroke="none"/>
+    <circle cx="632" cy="668" r="36" fill="#fff" stroke="none"/>
+    </g>
+  </g>
+  <text x="562" y="488" font-size="30" font-weight="bold" fill="#E6E8EE">project-setup</text>
+  <g transform="translate(770 412) scale(0.125)">
+    <rect width="1024" height="1024" rx="200" fill="#F97316"/>
+    <g fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M248 420 H672 V620 a140 140 0 0 1 -140 140 H388 a140 140 0 0 1 -140 -140 Z"/>
+    <path d="M672 472 h44 a84 84 0 0 1 0 168 h-44"/>
+    <path d="M360 580 L436 652 L568 508"/>
+    <path d="M372 316 q-36 -44 0 -88 M468 316 q-36 -44 0 -88 M564 316 q-36 -44 0 -88" stroke-width="40"/>
+    </g>
+  </g>
+  <text x="922" y="488" font-size="30" font-weight="bold" fill="#E6E8EE">java-code-standards</text>
+  <text x="80" y="598" font-size="28" fill="#8B90A0">github.com/osamucamarques/dev-toolkit</text>
+</svg>
