@@ -1,10 +1,10 @@
 ---
 name: coverage-driven-test-generation
-description: 'Generates JUnit 5 + Mockito tests from JaCoCo reports to close missed branches (MC/DC with boundary values, real objects, mocks only for infrastructure, no any() matchers). Reuses a fresh JaCoCo report instead of regenerating it. Use when JaCoCo shows missed branches, asked to "complete coverage", "add unit tests", "improve jacoco", or coding-guidelines DoD requires coverage verification. Java only, not for integration tests.'
+description: 'Use this skill when JaCoCo shows missed branches or lines in Java code, when asked to "complete coverage", "add unit tests", "improve jacoco", "raise the coverage", or fix a failing Sonar coverage gate, or when the coding-guidelines DoD requires coverage verification. Generates JUnit 5 + Mockito tests from JaCoCo reports to close missed branches (MC/DC with boundary values, real objects, mocks only for infrastructure, no any() matchers), reusing a fresh JaCoCo report instead of regenerating it. Java only, not for integration tests.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 > This skill is part of the **code-standard.md** workflow. Run it after writing or changing any Java code, as required by `coding-guidelines`. It enforces the DoD requirement that all non-excluded classes have adequate branch and line coverage.

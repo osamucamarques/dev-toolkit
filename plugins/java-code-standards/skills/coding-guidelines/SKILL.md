@@ -1,10 +1,10 @@
 ---
 name: coding-guidelines
-description: 'Mandatory DoD checklist for every code change. Use for any feature, bug fix, refactor, or modification. Coordinates the Java set: pragmatic-design (design check), cognitive-driven-development (ICP <= 7), coupling-analysis, and coverage-driven-test-generation. Enforces simplicity-first and surgical-change rules.'
+description: 'Use this skill when making any code change — a feature, bug fix, refactor, or modification, however small and even when the user does not ask for it. Mandatory DoD (Definition of Done) checklist for every code change that enforces simplicity-first and surgical-change rules. Coordinates the Java set: pragmatic-design (design check), cognitive-driven-development (ICP <= 7), coupling-analysis, and coverage-driven-test-generation. Also use for "is this done?", "check the DoD", or keeping a change minimal and in scope.'
 license: CC-BY-4.0
 metadata:
   author: Samuel Marques
-  version: '1.2.1'
+  version: '1.2.2'
   upstream_author: ale
   upstream_source: 'Karpathy Guidelines'
   derived_from: 'tech-leads-club/agent-skills — (development)/coding-guidelines'

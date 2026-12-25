@@ -1,10 +1,10 @@
 ---
 name: flow-reviewer
-description: 'Review an end-to-end flow as one system, then fix root causes the user approves. Use for a final review before shipping or for any existing flow — "review this flow end to end", "flow review", "review the whole flow before merge". Not for a single diff (use code-reviewer) or when nothing has been implemented.'
+description: 'Use this skill when a whole flow needs reviewing end to end as one system, from its trigger to its completion across components — a final review of a feature branch before shipping, an existing flow that misbehaves across components, or checking that a refactor kept the flow''s invariants: "review this flow end to end", "flow review", "review the whole flow before merge". Reports the defects, then fixes the root causes the user approves. Not for a single diff (use code-reviewer) or when nothing has been implemented.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Flow Reviewer Skill

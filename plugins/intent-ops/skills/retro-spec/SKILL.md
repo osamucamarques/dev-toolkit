@@ -1,10 +1,10 @@
 ---
 name: retro-spec
-description: 'Write a formal SPEC.md from existing code for retroactive documentation or validation. Use when implementation already exists and a spec is needed — "retro spec", "reverse spec", "spec from existing code", "we already built this", or starting from a Jira key with code already on the branch. Not for new features — use intent-ops:spec-writer instead.'
+description: 'Use this skill when the implementation already exists and a spec is needed for it, for retroactive documentation or to validate the code against its requirements — "retro spec", "reverse spec", "spec from existing code", "we already built this", "I already coded this, write the spec", "does our code match the requirements?", or starting from a Jira key with code already on the branch. Writes a formal SPEC.md from the existing code without changing it. Not for new features — use intent-ops:spec-writer instead.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Retro Spec Skill

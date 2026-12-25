@@ -1,10 +1,10 @@
 ---
 name: tdd-guide
-description: 'Verification-driven implementation workflow — no behavior ships without a test that was observed failing for the right reason. Use whenever implementation begins: adding a feature, fixing a bug, or changing behavior. Provides tiered test-first rules, the red-green cycle with hard gates, and a verification checklist. Covers Java, Python, Node.js, and Go.'
+description: 'Use this skill when implementation begins — whenever you are about to add a feature, fix a bug, change behavior, or refactor, in Java, Python, Node.js, or Go, even if the user never mentions tests or TDD. Verification-driven implementation workflow: no behavior ships without a test that was observed failing for the right reason. Provides tiered test-first rules, the red-green cycle with hard gates, and a verification checklist. Also use for "write the test first", "TDD this", "reproduce the bug in a test".'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 2.1.0
+  version: 2.1.1
 ---
 
 # TDD Guide Skill

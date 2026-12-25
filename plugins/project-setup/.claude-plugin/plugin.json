@@ -1,6 +1,6 @@
 {
   "name": "project-setup",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "description": "Language-agnostic workspace tools: codebase-mapping writes a 7-file docs/codebase/ knowledge base, docs-writer writes and edits documentation, /claude-init creates or syncs CLAUDE.md, and /commit generates conventional commits. Ships compaction hooks that save a working-tree snapshot before compaction and point Claude at it afterwards.",
   "author": {
     "name": "Samuel Marques"

@@ -1,10 +1,10 @@
 ---
 name: spec-writer
-description: 'Write a formal SPEC.md from an intent to plan before coding. Use when a user wants a spec — "spec this out", "write the spec", "plan before we code". A Jira issue key (e.g. PROJ-1234) or Atlassian URL is an optional context source, not a requirement — the skill works from a plain description too. Also for decomposing complex features into bounded-context specs. Not for implementation, bug fixes, or post-approval planning.'
+description: 'Use this skill when the user wants a spec for something not built yet, or wants to define what to build before coding — "spec this out", "write the spec", "plan before we code", or a new feature or ticket whose requirements and acceptance criteria should be written down first. Writes a formal SPEC.md from an intent. A Jira issue key (e.g. PROJ-1234) or Atlassian URL is an optional context source, not a requirement — the skill works from a plain description too. Also use when decomposing complex features into bounded-context specs. Not for implementation, bug fixes, or post-approval planning, and not when the code already exists ("reverse spec", "we already built this") — use intent-ops:retro-spec instead.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Spec Driven Creator Skill
