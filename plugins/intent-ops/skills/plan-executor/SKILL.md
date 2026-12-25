@@ -1,10 +1,10 @@
 ---
 name: plan-executor
-description: 'Execute an approved PLAN.md in a single main loop in the current session, slice by slice, persisting progress in PLAN.md checkboxes, commits, and HANDOFF.md so it survives compaction, and ending with a mandatory independent AC verifier. The default executor — "execute the plan", "implement this plan", "resume the plan". Not for subagent-per-slice execution (intent-ops:task-runner), spec writing, or plan writing.'
+description: 'Use this skill when the user has an approved PLAN.md and wants it executed or resumed — "execute the plan", "implement this plan", "run the plan", "resume the plan", "pick up from Slice 2", or continuing after a compaction. The default executor: runs the plan in a single main loop in the current session, slice by slice, persisting progress in PLAN.md checkboxes, commits, and HANDOFF.md so it survives compaction, and ending with a mandatory independent AC verifier. Not for subagent-per-slice execution (intent-ops:task-runner), spec writing, or plan writing.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 3.0.0
+  version: 3.0.1
 ---
 
 # Plan Executor Skill

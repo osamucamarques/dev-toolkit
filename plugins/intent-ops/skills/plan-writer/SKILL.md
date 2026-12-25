@@ -1,10 +1,10 @@
 ---
 name: plan-writer
-description: 'Write a formal PLAN.md from an approved SPEC.md. Use when the user wants an implementation plan — "write the plan", "plan this out", "plan the implementation". Decomposes work into vertical slices of behavior-sized, test-first tasks. Not for spec authoring, bug fixes without a spec, or post-approval execution.'
+description: 'Use this skill when the user wants an implementation plan written from an approved SPEC.md — "write the plan", "plan this out", "plan the implementation", "break the spec into tasks", "turn this spec into a PLAN.md". Writes a formal PLAN.md that decomposes the work into vertical slices of behavior-sized, test-first tasks. Not for spec authoring, bug fixes without a spec, or post-approval execution.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 3.1.0
+  version: 3.1.1
   derived_from: 'obra/superpowers — writing-plans'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md'
 ---

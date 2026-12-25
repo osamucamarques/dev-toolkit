@@ -1,10 +1,10 @@
 ---
 name: docs-writer
-description: 'Markdown documentation writer that applies the project style guide. Use when writing or editing README, guides, /docs/* pages, CONTRIBUTING.md, ARCHITECTURE.md, or any .md file, and after implementing features that need documenting. Not for code comments, JSDoc, or OpenAPI specs.'
+description: 'Use this skill when writing or editing Markdown documentation — README, guides, /docs/* pages, CONTRIBUTING.md, ARCHITECTURE.md, or any .md file — and after implementing features that need documenting: "update the README", "document this feature", "write a guide for this", "fix the docs". Markdown documentation writer that applies the project style guide. Not for code comments, JSDoc, or OpenAPI specs.'
 license: CC-BY-4.0
 metadata:
   author: Samuel Marques
-  version: 1.0.0
+  version: 1.0.1
   derived_from: 'tech-leads-club/agent-skills — (development)/docs-writer'
   source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/docs-writer/SKILL.md'
 ---

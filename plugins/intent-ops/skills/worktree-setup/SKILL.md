@@ -1,10 +1,10 @@
 ---
 name: worktree-setup
-description: 'Set up an isolated git workspace before feature implementation. Use when starting work that needs branch isolation — plan-executor and task-runner will prompt you to run this before dispatching any work. Not when already in an isolated worktree.'
+description: 'Use this skill when starting feature work that needs branch isolation, before any code is written — "set up a worktree", "create an isolated workspace", "start this ticket on its own branch without touching my current checkout". Sets up an isolated git workspace before feature implementation; plan-executor and task-runner will prompt you to run this before dispatching any work. Not when already in an isolated worktree.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.1.1
   derived_from: 'obra/superpowers — using-git-worktrees'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/using-git-worktrees/SKILL.md'
 ---

@@ -1,10 +1,10 @@
 ---
 name: branch-shipper
-description: 'Complete and integrate a development branch: runs tests, detects workspace state, presents merge/PR/keep/discard options, cleans worktrees. Use when implementation is done — "ship this", "create a PR", "I''m done", "merge to main". task-runner and plan-executor will prompt you to run this once all tasks are complete. Not while tasks are in progress.'
+description: 'Use this skill when implementation is done and the developer wants to finish, ship, or integrate a development branch — "ship this", "create a PR", "I''m done", "merge to main", "finish the branch", "push and create PR", or deciding whether to keep or discard the branch. Runs tests, detects workspace state, presents merge/PR/keep/discard options, executes the chosen one, and cleans worktrees. task-runner and plan-executor will prompt you to run this once all tasks are complete. Not while tasks are in progress.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.1.1
   derived_from: 'obra/superpowers — finishing-a-development-branch'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md'
 ---

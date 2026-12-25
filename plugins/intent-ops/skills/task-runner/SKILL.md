@@ -1,10 +1,10 @@
 ---
 name: task-runner
-description: 'Execute an approved PLAN.md with one fresh subagent per slice (not per task), two-stage review after each slice, state persisted in PLAN.md checkboxes and HANDOFF.md, and a mandatory independent AC verifier at the end. Use when the user asks for subagent execution — "run with subagents", "one subagent per slice", "use task-runner" — or switches the remaining slices here because the main window is degrading or a weaker model is executing. Not for the default single-loop execution (intent-ops:plan-executor), spec writing, or plan writing.'
+description: 'Use this skill when the user asks to execute an approved PLAN.md with subagents — "run with subagents", "one subagent per slice", "use task-runner" — or switches the remaining slices here because the main window is degrading or a weaker model is executing. Runs one fresh subagent per slice (not per task), with a two-stage review after each slice, state persisted in PLAN.md checkboxes and HANDOFF.md, and a mandatory independent AC verifier at the end. Not for the default single-loop execution (intent-ops:plan-executor), spec writing, or plan writing.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Task Runner Skill

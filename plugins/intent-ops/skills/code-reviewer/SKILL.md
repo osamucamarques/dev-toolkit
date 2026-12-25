@@ -1,10 +1,10 @@
 ---
 name: code-reviewer
-description: 'Dispatch a code reviewer subagent to verify completed work. Use after implementing a task or feature, or before merging — "review this task", "request code review", "review before merge". Not when nothing has been implemented yet.'
+description: 'Use this skill when completed work needs an independent code review — after implementing a task or feature, before merging or opening a PR, or when stuck and a fresh perspective would help: "review this task", "request code review", "review before merge", "review my changes", "check this before PR". Dispatches a code reviewer subagent to verify the completed work. Not when nothing has been implemented yet; for an end-to-end flow use flow-reviewer, and for acting on review comments use review-receiver.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Code Reviewer Skill

@@ -1,10 +1,10 @@
 ---
 name: review-receiver
-description: 'Handle incoming code review feedback with technical rigor. Use when receiving review feedback — "address this review", "fix these review comments", "respond to the reviewer". Requires verification before implementing and technical pushback when feedback is wrong.'
+description: 'Use this skill when code review feedback arrives and has to be handled — PR comments from a human reviewer, GitHub inline review comments, or findings returned by a reviewer subagent: "address this review", "fix these review comments", "respond to the reviewer", "the reviewer asked for changes". Handles the feedback with technical rigor: requires verification before implementing and technical pushback when feedback is wrong. Not for requesting a review (use code-reviewer).'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Review Receiver Skill

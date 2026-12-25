@@ -1,10 +1,10 @@
 ---
 name: cognitive-driven-development
-description: 'Java ICP (Intrinsic Complexity Points) measurement and class-extraction tool. Use when measuring class complexity, a class hits ICP >= 8, deciding to split/keep a class, or coding-guidelines requires an ICP check. Provides scoring algorithm and Abstraction Gate. Use with coding-guidelines, pragmatic-design and coupling-analysis.'
+description: 'Use this skill when measuring the complexity of a Java class, when a class hits ICP >= 8, when deciding whether to split or keep a class, or when coding-guidelines requires an ICP check — "is this class too complex?", "this service class is too big", "should I extract a class from this?", "calculate the ICP". Java ICP (Intrinsic Complexity Points) measurement and class-extraction tool that provides the scoring algorithm and the Abstraction Gate. Use with coding-guidelines, pragmatic-design and coupling-analysis.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # Cognitive-Driven Development (CDD)

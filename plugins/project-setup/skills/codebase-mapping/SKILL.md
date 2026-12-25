@@ -1,10 +1,10 @@
 ---
 name: codebase-mapping
-description: Produces a structured codebase knowledge base (7 Markdown files in docs/codebase/ + Document Map in CLAUDE.md). Use when asked to "map this codebase", "understand this repo", or generate STACK.md, ARCHITECTURE.md, CONVENTIONS.md, STRUCTURE.md, TESTING.md, INTEGRATIONS.md, or CONCERNS.md. Not for greenfield scaffolding or single-file analysis.
+description: 'Use this skill when asked to "map this codebase", "understand this repo", document how an unfamiliar or inherited project is put together so people can onboard, or generate STACK.md, ARCHITECTURE.md, CONVENTIONS.md, STRUCTURE.md, TESTING.md, INTEGRATIONS.md, or CONCERNS.md. Produces a structured codebase knowledge base (7 Markdown files in docs/codebase/ + Document Map in CLAUDE.md). Not for greenfield scaffolding or single-file analysis.'
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # Codebase Mapping
