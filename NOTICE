@@ -51,14 +51,18 @@ Derived files (8 files across 6 skills):
         <- skills/subagent-driven-development/task-reviewer-prompt.md
     intent-ops/skills/task-runner/references/implementer-prompt.md
         <- skills/subagent-driven-development/implementer-prompt.md
+    intent-ops/agents/change-reviewer.md
     intent-ops/skills/code-reviewer/references/code-reviewer-prompt.md
         <- skills/requesting-code-review/code-reviewer.md
+        (since intent-ops 4.3.0 the derived text is the agent file; the reference file
+         keeps the attribution and the dispatch template)
     intent-ops/skills/tdd-guide/references/testing-anti-patterns.md
         <- skills/test-driven-development/testing-anti-patterns.md  (upstream v6.1.1)
 
 The three reviewer-prompt templates that previously derived from upstream — plan-writer's
 plan-reviewer-prompt.md and the spec-reviewer-prompt.md files in spec-writer and retro-spec —
-were rewritten from scratch and are no longer derived. They retain only the output contract
+were rewritten from scratch and are no longer derived (since intent-ops 4.3.0 the two spec
+reviewers live in `intent-ops/agents/`). They retain only the output contract
 their calling skills parse ("Status: Approved | Issues Found").
 
 
@@ -88,11 +92,11 @@ skills that use it:
     Cognitive-Driven Development (ICP) — cognitive-driven-development
     "Balancing Coupling in Software Design", Vlad Khononov — coupling-analysis
     Design Patterns (Gamma, Helm, Johnson, Vlissides) — gof-design-patterns.md
-    "The Pragmatic Programmer", Andrew Hunt and David Thomas — pragmatic-design
-    "A Philosophy of Software Design", John Ousterhout — pragmatic-design
-    "Refactoring", Martin Fowler — pragmatic-design
-    "Clean Code", Robert C. Martin — pragmatic-design
-    "Domain-Driven Design", Eric Evans — pragmatic-design, plan-writer
+    "The Pragmatic Programmer", Andrew Hunt and David Thomas — coding-guidelines
+    "A Philosophy of Software Design", John Ousterhout — coding-guidelines
+    "Refactoring", Martin Fowler — coding-guidelines
+    "Clean Code", Robert C. Martin — coding-guidelines
+    "Domain-Driven Design", Eric Evans — coding-guidelines, plan-writer
 
 
 4. elb-pr/claudikins-kernel — MIT (structural influence, no copied text)
@@ -152,12 +156,13 @@ The MIT notice is reproduced below:
 5. wondelai/skills — MIT
 ------------------------
 
-The `pragmatic-design` skill is adapted from five skills in the Wondel.ai skills catalog
+The design check of the `coding-guidelines` skill (§5, formerly the `pragmatic-design` skill)
+is adapted from five skills in the Wondel.ai skills catalog
 (https://github.com/wondelai/skills). The text was rewritten and merged into one skill; the
 selection of principles and the smell-to-refactoring organization follow the upstream skills.
 
-    java-code-standards/skills/pragmatic-design/SKILL.md
-    java-code-standards/skills/pragmatic-design/references/smell-map.md
+    java-code-standards/skills/coding-guidelines/SKILL.md  (§5 Design Check)
+    java-code-standards/skills/coding-guidelines/references/smell-map.md
         <- pragmatic-programmer/, software-design-philosophy/, refactoring-patterns/,
            clean-code/  (five principles and three smell rows only),
            domain-driven-design/  (anemic-model check, entity vs. value object)
@@ -167,6 +172,69 @@ The MIT notice is reproduced below:
     MIT License
 
     Copyright (c) 2025 Wondel.ai sp. z o.o.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+
+6. poteto/plugins (pstack) — MIT (idea-level influence, no copied text)
+-----------------------------------------------------------------------
+
+Six principle skills of the pstack plugin by Lauren Tan
+(https://github.com/poteto/plugins/tree/main/pstack) informed additions made to
+`intent-ops`, `java-code-standards` and `project-setup`:
+principle-foundational-thinking, principle-laziness-protocol,
+principle-minimize-reader-load, principle-never-block-on-the-human,
+principle-outcome-oriented-execution and principle-prove-it-works. No text was copied:
+every sentence was written for this repository, and the parts that contradict rules already
+shipped here (proceeding without asking, accepting intermediate breakage, unscoped deletion
+and flattening) were left out. What was adopted is listed for transparency:
+
+    - data shape and access paths decided before logic
+    - the question of concurrent modification before sharing state
+    - narrow state scope, and deriving a value instead of storing and syncing it
+    - looking for a direct path before threading a new signal through several layers
+    - removal placed early in the slice order, and a removal task for temporary code
+    - checking the thing itself instead of a proxy, and suspecting the check first
+
+Affected files:
+
+    intent-ops/skills/plan-writer/SKILL.md                   (Phase 3, Slice Decomposition)
+    java-code-standards/skills/coding-guidelines/SKILL.md    (§5.1, §5.2)
+    project-setup/templates/CLAUDE.md                        (Evidence Discipline)
+
+The `Deferred` line of the Design notes, added in the same release, is not from pstack; it
+was written independently for this repository.
+
+The `unslop` skill of the same plugin informed two later additions, again with no copied
+text: the "Editing pass" section of the documentation style guide
+and the comment rules under "Readability". Its ban on
+dashes and its full word lists were not adopted.
+
+    project-setup/skills/docs-writer/references/style-guide.md   (X. Editing pass)
+    project-setup/skills/docs-writer/SKILL.md                    (Step 4)
+    java-code-standards/rules/code-standard.md                   (Readability)
+
+The MIT notice is reproduced below:
+
+    MIT License
+
+    Copyright (c) 2026 Lauren Tan
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal

@@ -1,18 +1,17 @@
 # java-code-standards
 
-A Java coding standard that Claude Code applies on every change: five coordinated skills and one rule covering design, class complexity, coupling, and test coverage.
+A Java coding standard that Claude Code applies on every change: four coordinated skills and one rule covering design, class complexity, coupling, and test coverage.
 
 ## Skills
 
 | Skill | What it does |
 |-------|--------------|
-| `coding-guidelines` | Definition of Done checklist for every code change; coordinates the other skills and enforces simplicity-first, surgical changes |
-| `pragmatic-design` | Design check on every change: one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell |
+| `coding-guidelines` | Runs on every code change: simplicity-first and surgical-change rules, the design check (one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell), and the Definition of Done checklist; coordinates the other skills |
 | `cognitive-driven-development` | Measures Intrinsic Complexity Points (ICP) per class: ≤ 7 ideal, 8–9 tolerated only when the Abstraction Gate rejects decomposition, ≥ 10 hard block |
 | `coupling-analysis` | Classifies coupling with the strength × distance × volatility model |
 | `coverage-driven-test-generation` | Generates JUnit 5 + Mockito tests from JaCoCo reports to close missed branches, with boundary values, real objects, and mocks only for infrastructure |
 
-The four code skills are meant to be used together when writing or changing Java code; `coverage-driven-test-generation` runs after code changes.
+The three code skills are meant to be used together when writing or changing Java code; `coverage-driven-test-generation` runs after code changes.
 
 ## Rule
 
@@ -25,4 +24,4 @@ The four code skills are meant to be used together when writing or changing Java
 
 ## License
 
-MIT, with two exceptions: `coding-guidelines` and `coupling-analysis` are adapted from the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog and stay under CC BY 4.0. `pragmatic-design` is adapted from [wondelai/skills](https://github.com/wondelai/skills) (MIT). See [NOTICE](https://github.com/osamucamarques/dev-toolkit/blob/main/NOTICE) for the full notices.
+MIT, with two exceptions: `coding-guidelines` and `coupling-analysis` are adapted from the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog and stay under CC BY 4.0. The design check of `coding-guidelines` is adapted from [wondelai/skills](https://github.com/wondelai/skills) (MIT). See [NOTICE](https://github.com/osamucamarques/dev-toolkit/blob/main/NOTICE) for the full notices.

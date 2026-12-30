@@ -4,7 +4,7 @@ description: 'Use this skill when writing or editing Markdown documentation — 
 license: CC-BY-4.0
 metadata:
   author: Samuel Marques
-  version: 1.0.1
+  version: 1.0.2
   derived_from: 'tech-leads-club/agent-skills — (development)/docs-writer'
   source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/docs-writer/SKILL.md'
 ---
@@ -12,7 +12,7 @@ metadata:
 # Documentation Writer
 
 > **Attribution.** Derived from [`docs-writer`](https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28development%29/docs-writer/SKILL.md) in the [Tech Leads Club agent-skills](https://github.com/tech-leads-club/agent-skills) catalog, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-> **Changes made:** added the `CONTRIBUTING.md` pre-read, the `references/style-guide.md` handoff, and the formatting-script offer in Step 4.
+> **Changes made:** added the `CONTRIBUTING.md` pre-read, the `references/style-guide.md` handoff, the formatting-script offer in Step 4, and the editing pass (style guide section X, Step 4).
 
 As an expert technical writer and editor, your goal is to produce and refine documentation that is accurate, clear, consistent, and easy for users to understand. If a `CONTRIBUTING.md` exists in the project root, read it first for any project-specific documentation conventions before proceeding.
 
@@ -44,5 +44,6 @@ As an expert technical writer and editor, your goal is to produce and refine doc
 ## Step 4: Verify and finalize
 
 1. **Review your work:** After making changes, re-read the files to ensure the documentation is well-formatted, and the content is correct based on existing code.
-2. **Link verification:** Verify the validity of all links in the new content. Verify the validity of existing links leading to the page with the new content or deleted content.
-3. **Offer to format:** If the project has a formatting script (e.g., `npm run format`, `make fmt`), offer to run it once all changes are complete.
+2. **Editing pass:** Apply section X of `references/style-guide.md` to every paragraph you wrote or changed. Leave text you did not touch as it is.
+3. **Link verification:** Verify the validity of all links in the new content. Verify the validity of existing links leading to the page with the new content or deleted content.
+4. **Offer to format:** If the project has a formatting script (e.g., `npm run format`, `make fmt`), offer to run it once all changes are complete.

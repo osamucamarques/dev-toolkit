@@ -88,7 +88,7 @@ Step-by-step guides for using the plugin stack from first setup through shipping
 |--------|----------|--------|-------------|
 | [`intent-ops`](plugins/intent-ops/) | product-engineering | `spec-writer` `retro-spec` `plan-writer` `plan-executor` `task-runner` `tdd-guide` `code-reviewer` `flow-reviewer` `worktree-setup` `branch-shipper` `review-receiver` | Full Spec → Plan → Execute → Ship pipeline. Produces SPEC.md from a plain description or a Jira ticket (or from existing code via `retro-spec`), PLAN.md from specs, and executes it in a single main loop by vertical slices, with state persisted in `HANDOFF.md` so it survives compaction and a mandatory independent AC verifier at the end (or one subagent per slice with two-stage review). Evidence discipline throughout: cited claims, labelled assumptions, and architecture decisions offered as options rather than announced. Atlassian MCP is optional (enables Jira/Confluence sync). |
 | [`project-setup`](plugins/project-setup/) | workspace | `codebase-mapping` `docs-writer` | Language-agnostic workspace tools: codebase documentation, project initialization, and conventional commit generation. The `CLAUDE.md` it writes includes Compaction Survival, Change Discipline, and Evidence Discipline sections, synced idempotently on later runs. Ships compaction hooks: PreCompact saves a working-tree snapshot to `.claude/handoff-snapshot.md`, and SessionStart (`compact`) tells Claude to read it and `HANDOFF.md`. |
-| [`java-code-standards`](plugins/java-code-standards/) | code-quality | `coding-guidelines` `pragmatic-design` `cognitive-driven-development` `coupling-analysis` `coverage-driven-test-generation` | Coordinated set of five skills + one rule enforcing a consistent Java coding standard: per-change design check, ICP ≤ 7, balanced coupling, MC/DC JaCoCo coverage. |
+| [`java-code-standards`](plugins/java-code-standards/) | code-quality | `coding-guidelines` `cognitive-driven-development` `coupling-analysis` `coverage-driven-test-generation` | Coordinated set of four skills + one rule enforcing a consistent Java coding standard: per-change design check, ICP ≤ 7, balanced coupling, MC/DC JaCoCo coverage. |
 
 ---
 
@@ -143,7 +143,7 @@ Full Spec → Plan → Execute → Ship pipeline. Works from a plain feature des
 - Phase 2 fixes the approved root causes, preferring changes that make invalid states impossible over added checks, then validates with real test output
 - Offered by `plan-executor` and `task-runner` after the AC verifier, before `branch-shipper`; also runs on any existing flow
 
-The review loops converge: a re-review checks only the previous findings and the fix diff, and after 3 failed rounds on one slice (or one verification) the executor stops and asks you.
+The review loops converge: a re-review checks only the previous findings and the fix diff, and after 3 failed rounds on one slice (or one verification) the executor stops and asks you. The spec review in `spec-writer` and `retro-spec` has the same 3-round cap.
 
 **`tdd-guide`**, **`code-reviewer`**, **`worktree-setup`**, **`branch-shipper`**, **`review-receiver`** — supporting skills. All `intent-ops` skills are model-invocable, so the pipeline chains itself: each stage invokes the next with the Skill tool once you approve the handoff (spec → plan → executor → worktree → verifier → flow review or ship). Every approval gate stays: specs, plans, workspace creation, executor choice, and the integration option are always your call.
 
@@ -155,12 +155,11 @@ Each authoring skill also ships a multi-pass reviewer prompt in `references/`, u
 
 ### java-code-standards
 
-Five coordinated skills + one rule. The four code skills must always be used together when writing or changing Java code:
+Four coordinated skills + one rule. The three code skills must always be used together when writing or changing Java code:
 
 | Skill | Purpose |
 |-------|---------|
-| `coding-guidelines` | Behavioral rules: think before coding, simplicity first, surgical changes, goal-driven execution |
-| `pragmatic-design` | Design check on every change: one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell. Keeps the diff surgical and reports untouched smells as Design notes |
+| `coding-guidelines` | Behavioral rules (think before coding, simplicity first, surgical changes, goal-driven execution), the design check on every change (one home per piece of knowledge, deep modules, information hiding, reversibility, and the named refactoring for each smell; untouched smells are reported as Design notes), and the Definition of Done |
 | `cognitive-driven-development` | Measures ICP per class: ≤ 7 ideal, 8–9 tolerated only when the Abstraction Gate rejects decomposition, ≥ 10 hard block; guides refactoring strategies |
 | `coupling-analysis` | Three-dimensional coupling model (strength × distance × volatility); classifies Intrusive / Functional / Model / Contract coupling |
 | `coverage-driven-test-generation` | JaCoCo XML analysis → MC/DC JUnit 5 + Mockito test generation with boundary values; real objects, mocks only for infrastructure (DB, HTTP, messaging, disk, external SDKs), no `any()` matchers; reuses a fresh report instead of regenerating it; prioritizes partial branches first |
@@ -193,7 +192,7 @@ The planning-discipline sections added in v3.1.0 were informed by the [`brain-ja
 
 ### `java-code-standards` — adapted from wondelai/skills (MIT)
 
-`pragmatic-design` (its `SKILL.md` and `references/smell-map.md`) is adapted from five skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog by **Wondel.ai**, MIT licensed: `pragmatic-programmer`, `software-design-philosophy`, `refactoring-patterns`, and (a few principles only) `clean-code` and `domain-driven-design`. The text was rewritten and merged into one per-change flow.
+The design check of `coding-guidelines` (§5 of its `SKILL.md`, and `references/smell-map.md`) is adapted from five skills in the [wondelai/skills](https://github.com/wondelai/skills) catalog by **Wondel.ai**, MIT licensed: `pragmatic-programmer`, `software-design-philosophy`, `refactoring-patterns`, and (a few principles only) `clean-code` and `domain-driven-design`. The text was rewritten and merged into one per-change flow.
 
 ### Three skills under CC BY 4.0, not MIT
 

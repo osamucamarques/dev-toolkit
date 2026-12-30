@@ -70,3 +70,22 @@
 - Provide descriptive alt text for images.
 - Ensure link text makes sense out of context.
 - Use semantic HTML elements correctly (headings, lists, tables).
+
+## X. Editing pass
+
+Run this pass on the finished text, after the content is correct. Each item names a pattern that adds words without adding a fact. Rewrite the sentence and keep its meaning.
+
+- **Trailing participle clauses:** Delete an "-ing" clause at the end of a sentence when it states no fact ("..., ensuring a smooth experience"). If it holds a fact, give that fact its own sentence.
+- **Unnamed sources:** Name who says it and where ("the 3.2 release notes"), or delete the claim ("it is widely accepted that").
+- **Contrast nobody asked for:** State the point. Drop "not only X but also Y" and "it isn't X, it's Y" when no reader believed X.
+- **Lists of three by habit:** List as many items as there are. Don't pad two into three, and don't trim four.
+- **Labels that repeat the line:** Remove a bold label when the sentence after it opens by saying the same thing ("**Caching:** Caching is enabled by...").
+- **Words chosen for sound:** Replace "crucial", "robust", "seamless", "leverage", and "delve" with the plain word, or cut them. Write "is" for "serves as" and "acts as".
+- **Figurative nouns:** Use the literal term. Keep a word such as "pipeline" or "harness" only when it is the actual name of the component.
+- **Filler:** "In order to" becomes "to." Delete "it is worth noting that" and "as mentioned above."
+- **Hedges:** One qualifier per claim at most. When something is unknown, say what is unknown.
+- **Intensifiers:** Give the measurement ("drops from 4 s to 300 ms"), not "significantly faster." With no number available, cut the adverb.
+- **Sentences that fit any project:** Cut a sentence that is equally true in another product's documentation ("This makes the system easier to maintain"). Say what the component does, to what, and when.
+- **One idea per sentence:** Split a sentence that needs a second reading.
+- **Conversation residue:** Remove text addressed to the person who asked for the document ("As requested," "Here is the updated section").
+- **Closings:** End on the last fact or the next step. No paragraph that summarizes the page, and no offer of further help.

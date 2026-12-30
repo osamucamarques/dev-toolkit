@@ -5,7 +5,7 @@
 
 Read this when a change needs a structural transformation, or when you list smells in the Design notes. Each row names the smell, how to recognize it, the refactoring that answers it, and the guard that stops the refactoring from making things worse.
 
-Every transformation follows the cycle in SKILL.md §3: tests green, one step, tests green.
+Every transformation follows the cycle in SKILL.md §5.3: tests green, one step, tests green.
 
 ## Contents
 

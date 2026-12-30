@@ -4,7 +4,7 @@ description: 'Use this skill when completed work needs an independent code revie
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # Code Reviewer Skill
@@ -69,7 +69,7 @@ Load `references/code-reviewer-prompt.md`. Substitute:
 - `{BASE_SHA}` — starting commit
 - `{HEAD_SHA}` — ending commit
 
-Dispatch a general-purpose subagent. Wait for the full review.
+Dispatch the `intent-ops:change-reviewer` agent. Wait for the full review.
 
 ---
 

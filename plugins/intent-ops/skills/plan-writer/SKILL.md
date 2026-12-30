@@ -4,7 +4,7 @@ description: 'Use this skill when the user wants an implementation plan written 
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 3.1.1
+  version: 3.2.0
   derived_from: 'obra/superpowers — writing-plans'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md'
 ---
@@ -250,6 +250,11 @@ its single responsibility. Present this as a table and wait for user confirmatio
 - In existing codebases, follow established patterns. Only propose restructuring if
   a file being modified has grown unwieldy.
 - Every file listed here must appear in at least one task in Phase 4.
+- **Data shape before logic.** For each core type the plan creates or changes (entity, value
+  object, DTO, event payload, table), list under the table its fields and the access paths
+  the acceptance criteria need: the lookups, filters, orderings, and uniqueness rules. Pick
+  the shape that serves the most frequent path. A shape corrected here costs one line of this
+  proposal; corrected after Slice 2 it costs a rewrite of every task that reads it.
 
 ```
 ## File Structure (draft — please confirm)
@@ -364,7 +369,12 @@ Slice Structure in `references/plan-template.md`).
   endpoints" are layers, not slices. Each slice leaves the branch working and testable.
 - **Every AC belongs to exactly one slice's Delivers line.** An AC no slice delivers is a gap.
 - **Order slices by dependency and risk.** The first slice is the thinnest path that proves the
-  architecture end to end (a walking skeleton); later slices widen it.
+  architecture end to end (a walking skeleton); later slices widen it. When the spec removes
+  or replaces behavior, put the removal in the earliest slice that can carry it, so later
+  slices build on less code.
+- **Temporary code has a removal task.** A feature flag, dual write, adapter, or compatibility
+  path that exists only to get through the rollout is named as temporary in its task, and the
+  plan either removes it in a later task or records the follow-up that will.
 - **The DoD test drives the entry point** (HTTP call, consumed event, scheduled trigger) and
   asserts an observable outcome — status and body, emitted event, persisted state. A test that
   calls one internal class is a task test, not a slice DoD.

@@ -1,10 +1,10 @@
 ---
 name: coupling-analysis
-description: 'Use this skill when a Java module has many dependencies, when deciding whether to extract or merge modules, when evaluating cross-service coupling, or when coding-guidelines requires a coupling check — "analyze coupling", "check dependencies", "evaluate architecture", "should this be its own service?", "why does every change touch these modules?". Measures Java coupling with the strength x distance x volatility model, classifies it (intrusive/functional/model/contract), and calculates MAINTENANCE_EFFORT. Use with coding-guidelines, pragmatic-design and cognitive-driven-development.'
+description: 'Use this skill when a Java module has many dependencies, when deciding whether to extract or merge modules, when evaluating cross-service coupling, or when coding-guidelines requires a coupling check — "analyze coupling", "check dependencies", "evaluate architecture", "should this be its own service?", "why does every change touch these modules?". Measures Java coupling with the strength x distance x volatility model, classifies it (intrusive/functional/model/contract), and calculates MAINTENANCE_EFFORT. Use with coding-guidelines and cognitive-driven-development.'
 license: CC-BY-4.0
 metadata:
   author: Samuel Marques
-  version: 1.0.3
+  version: 1.0.4
   derived_from: 'tech-leads-club/agent-skills — (architecture)/coupling-analysis'
   source_url: 'https://github.com/tech-leads-club/agent-skills/blob/main/packages/skills-catalog/skills/%28architecture%29/coupling-analysis/SKILL.md'
 ---
@@ -32,7 +32,7 @@ A design is **balanced** when:
 - Distant components are loosely coupled (low strength + high distance = loose coupling)
 - Stable components (low volatility) can tolerate stronger coupling
 
-> This skill is part of the **code-standard.md** set. Use together with `coding-guidelines`, `pragmatic-design` and `cognitive-driven-development` when writing or reviewing code. After resolving coupling issues, run `coverage-driven-test-generation` to ensure affected code is tested.
+> This skill is part of the **code-standard.md** set. Use together with `coding-guidelines` and `cognitive-driven-development` when writing or reviewing code. After resolving coupling issues, run `coverage-driven-test-generation` to ensure affected code is tested.
 
 ## When to Use
 

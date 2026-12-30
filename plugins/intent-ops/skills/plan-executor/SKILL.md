@@ -4,7 +4,7 @@ description: 'Use this skill when the user has an approved PLAN.md and wants it 
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 3.0.1
+  version: 3.1.0
 ---
 
 # Plan Executor Skill
@@ -200,7 +200,7 @@ remaining slices to `intent-ops:task-runner`; on approval, invoke it with the pl
 ### Phase 3 — Independent AC Verification (mandatory)
 
 After the last slice is closed, dispatch the independent verifier using
-`references/ac-verifier-prompt.md` — a general-purpose subagent with no session history that
+`references/ac-verifier-prompt.md` — the `intent-ops:ac-verifier` agent, with no session history, that
 checks every acceptance criterion in the spec against the branch and returns proof or the gap.
 
 Follow the controller rules in that file: working-tree guard, gaps fixed in this loop (observed

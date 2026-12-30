@@ -4,7 +4,7 @@ description: 'Use this skill when the implementation already exists and a spec i
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Retro Spec Skill
@@ -261,7 +261,7 @@ Fix all issues before presenting.
 
 ### Phase 5.5 — Sub-Agent Spec Review
 
-Same process as `intent-ops:spec-writer` Phase 5.5.
+Same process as `intent-ops:spec-writer` Phase 5.5, including its 3-round cap.
 Load `references/spec-reviewer-prompt.md` for the full prompt template.
 
 ---
@@ -273,6 +273,9 @@ Present the completed spec and ask:
 > "Retro spec complete. Please review the requirements and the alignment notes in Section 13.
 > For each gap, decide: fix the code, relax the spec, or accept the deviation.
 > Let me know if anything needs to change before we finalize."
+
+If Phase 5.5 stopped at the round cap, say so and list each open blocking issue; the user
+decides each one: fix it, or approve the spec as it stands.
 
 Wait for explicit approval. If changes are requested, re-run Phase 5 and Phase 5.5 after edits.
 

@@ -40,7 +40,7 @@ State only what you have verified in this codebase. An invented fact costs far m
 - **Absence needs a search** you actually ran, named in the claim (`grep -r "X" src/` returned nothing).
 - **No generalizing from convention** ("typically in Spring…", "usually handled by…") unless a file in *this* repo says so.
 - **Label unverified beliefs** as `ASSUMPTION: <claim> — needs confirmation`; never state them as fact, never drop them.
-- **Evidence before claims:** never report a test passing, a build green, a bug fixed, or a step done without running the command this session and reading its output. Paste the actual command and summary line, never output from memory.
+- **Evidence before claims:** never report a test passing, a build green, a bug fixed, or a step done without running the command this session and reading its output. Paste the actual command and summary line, never output from memory. Check the thing itself (run the path, read the value), not a proxy (it compiles, a subagent's summary); when a check fails, suspect the check first.
 - **Tests prove behavior:** reproduce a bug first (failing test if possible), test new behavior, never weaken, skip, or delete a test to get a pass.
 - **Ask rather than invent:** a question costs a message; a wrong assumption costs a rewrite.
 - **Requirements come from the user:** take requirements, acceptance criteria, and business rules only from what the user stated or confirmed; ask about anything else. A gap in a ticket is not permission.

@@ -4,7 +4,7 @@ description: 'Use this skill when the user wants a spec for something not built 
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.3.1
+  version: 1.5.0
 ---
 
 # Spec Driven Creator Skill
@@ -351,7 +351,13 @@ If the reviewer returns **Issues Found**:
 - Fix every issue flagged as blocking inline (same rules as Phase 5).
 - Re-run the self-review checklist for the affected sections only.
 - Re-dispatch the reviewer with the corrected content.
-- Repeat until the reviewer returns **Approved**.
+- Repeat until the reviewer returns **Approved** or the round cap is reached.
+
+**Round cap.** Count the reviews that return **Issues Found**. At the 3rd, stop: do not fix and
+re-dispatch again. Show the user the open blocking issues, quoted from the reviewer, and ask
+whether to keep fixing (another review round) or go to Phase 6 with them listed as unresolved.
+Never present the spec as reviewed while blocking issues are open. Changes the user requests at
+Phase 6 start a new count.
 
 If the reviewer returns **Approved** (with or without advisory recommendations):
 - Note any advisory recommendations. Surface them to the user in Phase 6 alongside the spec.
@@ -366,6 +372,10 @@ Present the completed spec inline together with the reviewer's output and ask:
 > "Spec complete and reviewed. Please review the requirements, acceptance criteria, and open questions.
 > Let me know if anything needs to change before we finalize.
 > **Implementation planning is blocked until you approve.**"
+
+If Phase 5.5 stopped at the round cap, replace "Spec complete and reviewed" with "Spec complete;
+the review stopped at the round cap with blocking issues open" and list each open issue before
+the advisory ones. The user decides each one: fix it, or approve the spec as it stands.
 
 If the reviewer surfaced advisory recommendations, present them clearly marked as non-blocking:
 
@@ -497,7 +507,7 @@ If you catch yourself thinking any of these, stop and ask instead:
 ### Example 1: Single-context feature
 
 User says: "Can you spec out PROJ-1234 before we start coding?"
-Actions: Phase 0 (Atlassian harvest) → Phase 0.5 (spec language) → Phase 0.6 (glossary, confirm with user) → Phase 1 (single context confirmed) → Phase 2 (Socratic interview, one question at a time) → Phase 2.5 (context map, confirm) → Phase 2.6 (socratic refinement with the three personas, ≥5 questions across all gap types) → Phase 3 (2–3 design approaches) → Phase 4 (author SPEC.md) → Phase 5 (self-review) → Phase 5.5 (sub-agent spec review, fix issues until Approved) → Phase 6 (HARD-GATE: present spec + reviewer output, wait for explicit approval) → Phase 7 (save to `docs/specs/PROJ-1234-*.md`, offer Confluence sync) → Phase 8 (suggest `/intent-ops:plan-writer`).
+Actions: Phase 0 (Atlassian harvest) → Phase 0.5 (spec language) → Phase 0.6 (glossary, confirm with user) → Phase 1 (single context confirmed) → Phase 2 (Socratic interview, one question at a time) → Phase 2.5 (context map, confirm) → Phase 2.6 (socratic refinement with the three personas, ≥5 questions across all gap types) → Phase 3 (2–3 design approaches) → Phase 4 (author SPEC.md) → Phase 5 (self-review) → Phase 5.5 (sub-agent spec review, fix issues until Approved or the 3-round cap) → Phase 6 (HARD-GATE: present spec + reviewer output, wait for explicit approval) → Phase 7 (save to `docs/specs/PROJ-1234-*.md`, offer Confluence sync) → Phase 8 (suggest `/intent-ops:plan-writer`).
 Result: SPEC.md on disk, plan-writer suggested to the user. No implementation artifact produced until the user explicitly approves the spec.
 
 ### Example 2: Multi-context decomposition

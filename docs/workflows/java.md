@@ -148,8 +148,7 @@ After plan approval, choose your execution mode:
 `intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
 
 Java code quality is enforced on every slice via the `java-code-standards` code skills:
-- `coding-guidelines` — simplicity, surgical changes, no speculation
-- `pragmatic-design` — design check: one home per rule, deep modules, reversibility, named refactorings; untouched smells are reported, not fixed
+- `coding-guidelines` — simplicity, surgical changes, no speculation; design check: one home per rule, deep modules, reversibility, named refactorings; untouched smells are reported, not fixed
 - `cognitive-driven-development` — ICP ≤ 7 per class; Abstraction Gate before any extraction
 - `coupling-analysis` — strength × distance × volatility classification
 
@@ -257,8 +256,7 @@ Feature intent (plain description — or an optional Jira ticket)
             └── plan-executor (or task-runner per slice)
                     ├── worktree-setup      (isolation)
                     ├── tdd-guide           (observed red → green → refactor, tiered)
-                    ├── coding-guidelines   (DoD checklist)
-                    ├── pragmatic-design    (design check, Design notes)
+                    ├── coding-guidelines   (DoD checklist, design check, Design notes)
                     ├── cognitive-driven-development  (ICP ≤ 7)
                     ├── coupling-analysis   (dependency balance)
                     ├── code-reviewer       (spec + quality gates)
