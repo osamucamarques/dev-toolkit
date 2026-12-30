@@ -4,7 +4,7 @@ description: 'Use this skill when the user asks to execute an approved PLAN.md w
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 2.0.1
+  version: 2.1.0
 ---
 
 # Task Runner Skill
@@ -160,7 +160,7 @@ no further issue can be imagined.
 #### Step 2.3 — Spec Compliance Review
 
 Load `references/spec-compliance-reviewer-prompt.md`. Substitute the full slice text and the
-implementer's report. Dispatch a general-purpose subagent.
+implementer's report. Dispatch the `intent-ops:spec-compliance-reviewer` agent.
 
 - ✅ **Spec compliant** → proceed to Step 2.4
 - ❌ **Issues found** → for each issue, decide whether it is a defect (fix it) or an intentional
@@ -192,7 +192,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 Load `references/code-quality-reviewer-prompt.md`. Substitute the SHAs (`BASE_SHA` from Step
 2.1 on a full review, the commit before the fix on a re-review) and the slice summary.
-Dispatch a general-purpose subagent.
+Dispatch the `intent-ops:change-reviewer` agent.
 
 - ✅ **Approved** → close the slice (Step 2.5)
 - ❌ **Issues found** → re-dispatch the implementer with fix instructions, re-run spec

@@ -18,6 +18,10 @@
     "project-setup@dev-toolkit": true
   },
   "autoMemoryEnabled": true,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "alwaysThinkingEnabled": false,
   "permissions": {
     "allow": [

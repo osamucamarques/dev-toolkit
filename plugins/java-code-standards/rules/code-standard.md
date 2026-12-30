@@ -19,7 +19,10 @@ paths:
 - Use names that reveal intent — no abbreviations or acronyms unless universally understood in the domain.
 - Avoid deep nesting; extract nested logic into well-named methods.
 - Comments explain *why*, not *what*. Never restate what the code already says.
-- Always combine `coding-guidelines`, `pragmatic-design`, `cognitive-driven-development`, and `coupling-analysis` when writing or changing code.
+- A comment describes the code as it is now. What changed, who asked, and the ticket belong in the commit message ("now uses the cache", "fixed for PROJ-123", "as requested").
+- Write a comment as a whole, literal sentence that names the invariant, the unit, or the constraint ("Timeout in ms; the gateway drops the connection at 30 s"). Cut hedges and filler ("basically", "just", "simply", "should probably").
+- No commented-out code. Git keeps the old version.
+- Always combine `coding-guidelines` (which includes the design check), `cognitive-driven-development`, and `coupling-analysis` when writing or changing code.
 
 ---
 
@@ -57,9 +60,18 @@ Before any extraction, run the **Abstraction Gate** (defined in `cognitive-drive
 
 ## Code Quality
 
-- Use the most efficient algorithm and data structure for the task — justify non-obvious choices with a comment.
-- Minimize I/O operations; batch or async where possible.
 - After writing code, use `coverage-driven-test-generation` to create unit tests.
+
+### Performance
+
+Check these in every diff. They cost nothing to follow and are the usual cause of a flow that slows down as data grows. Anything beyond them is tuning: measure first.
+
+- **No query or remote call inside a loop.** A repository, HTTP, or messaging call inside a `for` or a stream pipeline runs once per element (N+1). Fetch or send in one batch before or after the loop.
+- **Every read that grows with the data has a bound.** Page it or limit it. No `findAll()` on a table that grows, and no endpoint that returns a whole collection.
+- **Let the database filter, sort, count, and aggregate.** Do not load rows to do that work in Java. Process a large set page by page or as a stream, never as one list in memory.
+- **Match the structure to the access.** A lookup repeated inside a loop goes through a `Map` or `Set` built once, not a scan of a `List`. Justify a non-obvious choice with a comment.
+- **Close what you open, and bound what you keep.** Streams, connections, and clients go in try-with-resources. A cache or a static collection has a size limit or an expiry.
+- **Off the request path when the caller does not need the result.** Notifications, audit writes, and other slow side effects go through the existing async mechanism (event, queue, outbox) instead of blocking the response.
 
 ---
 

@@ -4,7 +4,7 @@ description: 'Use this skill when a whole flow needs reviewing end to end as one
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # Flow Reviewer Skill
@@ -69,7 +69,7 @@ changed or untracked file, so edits to files that were already dirty are caught 
 ```
 
 Load `references/flow-review-prompt.md`. Substitute `{FLOW}`, `{SCOPE}`, `{REFERENCES}`,
-`{BASE_SHA}`, `{HEAD_SHA}`. Dispatch a general-purpose subagent and wait for the full report.
+`{BASE_SHA}`, `{HEAD_SHA}`. Dispatch the `intent-ops:flow-auditor` agent and wait for the full report.
 
 After it returns, compare:
 
