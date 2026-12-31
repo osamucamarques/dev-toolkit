@@ -22,7 +22,7 @@ Both executors end with a mandatory independent verifier: a fresh subagent check
 
 ## Agents
 
-The reviewers and the verifier are plugin agents, dispatched by the skills above. They cannot edit files with `Edit` or `Write`. `slice-implementer` writes the code of one slice and keeps every tool. All of them inherit the session model.
+The reviewers and the verifier are plugin agents, dispatched by the skills above. They cannot edit files with `Edit` or `Write`. `slice-implementer` writes the code of one slice and keeps every tool. `step-runner` has six tools and a short prompt, so each mechanical step of the workflow starts with about a third of the context of a general-purpose agent. All of them inherit the session model.
 
 | Agent | Dispatched by |
 |-------|---------------|
@@ -33,6 +33,7 @@ The reviewers and the verifier are plugin agents, dispatched by the skills above
 | `ac-verifier` | `plan-executor` and `task-runner`, at the end |
 | `flow-auditor` | `flow-reviewer`, for the read-only review |
 | `slice-implementer` | `task-runner` and the `run-slices` workflow, once per slice and again for each fix |
+| `step-runner` | the `run-slices` workflow, for the steps that only run commands and edit the plan and `HANDOFF.md` |
 
 ## Workflow
 
