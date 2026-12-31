@@ -23,6 +23,8 @@ plugins/
     │           └── <name>.md    # prompt templates, checklists, output templates
     ├── agents/
     │   └── <agent-name>.md      # subagent a skill dispatches as <plugin-name>:<agent-name>
+    ├── workflows/
+    │   └── <workflow-name>.js   # Claude Code workflow, started as /<plugin-name>:<meta.name>
     ├── commands/
     │   └── <command>.md         # slash command; filename is the command name
     ├── rules/
@@ -34,7 +36,7 @@ plugins/
         └── CLAUDE.section.md    # optional: one "## " section /claude-init adds to CLAUDE.md and keeps in sync
 ```
 
-Skills, agents, commands, and rules are auto-discovered from directory structure — do not list them in the manifest. A `references/` file is never auto-loaded; the `SKILL.md` names it and the agent reads it only when the workflow reaches that point.
+Skills, agents, workflows, commands, and rules are auto-discovered from directory structure — do not list them in the manifest. A `references/` file is never auto-loaded; the `SKILL.md` names it and the agent reads it only when the workflow reaches that point.
 
 ### .claude-plugin/plugin.json fields
 
@@ -64,7 +66,7 @@ Skills, agents, commands, and rules are auto-discovered from directory structure
 2. Add `.claude-plugin/plugin.json` with `name`, `version`, `description`, and `author` (object)
 3. Add a `README.md` describing what the plugin does and everything it runs (hooks, commands, settings)
 4. Add skills under `plugins/<plugin-name>/skills/<skill-name>/SKILL.md`
-5. Add rules under `plugins/<plugin-name>/rules/` if needed, and agents under `plugins/<plugin-name>/agents/` for work a skill dispatches to a subagent
+5. Add rules under `plugins/<plugin-name>/rules/` if needed, agents under `plugins/<plugin-name>/agents/` for work a skill dispatches to a subagent, and workflows under `plugins/<plugin-name>/workflows/`
 6. Do not ship permission allowlists or other settings that approve prompts for the user — the Claude plugin directory rejects them
 7. Register the plugin in `.claude-plugin/marketplace.json`
 8. Update the plugin table in [README.md](README.md)

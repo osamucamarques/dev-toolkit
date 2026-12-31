@@ -148,7 +148,13 @@ After spec approval, run `plan-writer` with the saved spec path:
 
 `intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
 
-The reviews and the final verification run in plugin agents (`spec-reviewer`, `retro-spec-reviewer`, `change-reviewer`, `spec-compliance-reviewer`, `ac-verifier`, `flow-auditor`). They inherit the session model and have no `Edit` or `Write` tool.
+The reviews and the final verification run in plugin agents (`spec-reviewer`, `retro-spec-reviewer`, `change-reviewer`, `spec-compliance-reviewer`, `ac-verifier`, `flow-auditor`). They have no `Edit` or `Write` tool. The implementer of a slice is the agent `slice-implementer`. All of them inherit the session model.
+
+```
+/intent-ops:run-slices docs/plans/<plan-file>.md
+```
+
+The `run-slices` workflow runs the same slice loop with the control flow in a script: implementer, a check that runs the Definition of Done, spec compliance review, code quality review, and at the end the verifier. It asks nothing while it runs. When a decision is yours (implementer blocked, 3 failed rounds on a slice, an acceptance criterion that cannot be verified) it stops and returns the reason, and a new run resumes from the PLAN.md checkboxes. Start it on the feature branch with a clean tree, and add the edit, test and `git` commands the agents need to your allow rules, or the run pauses on each permission prompt.
 
 ### Step 3b (optional): Review the Flow End to End
 

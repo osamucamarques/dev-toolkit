@@ -137,6 +137,15 @@ Full Spec → Plan → Execute → Ship pipeline. Works from a plain feature des
 - Per slice: implementer (carrying the `HANDOFF.md` lessons) → controller runs the DoD → spec compliance review → code quality review, loop until both pass or the 3-round cap is reached
 - Treats an implementer's report as a claim, not a result; ends with the same mandatory verifier
 
+**`run-slices` workflow** — the same slice loop as `task-runner`, with the control flow in a script (`/intent-ops:run-slices docs/plans/<file>.md`):
+- A Claude Code workflow (`plugins/intent-ops/workflows/run-slices.js`) dispatches the agents; the order of the stages, the scoped re-reviews and the 3-round cap are code, not instructions a model follows
+- Per slice: `slice-implementer` → a check that runs the Definition of Done and the full suite and reads the commits → `spec-compliance-reviewer` → `change-reviewer` → an agent that ticks the boxes in PLAN.md and rewrites `HANDOFF.md`; then `ac-verifier` over every acceptance criterion
+- Asks nothing while it runs. When a decision is yours (implementer blocked, round cap reached, unverifiable acceptance criterion, open plan assumption, default branch, dirty tree) it stops and returns the reason; a new run resumes from the PLAN.md checkboxes, and a slice that already has commits but no ticks goes straight to its check and reviews
+- A plan with open assumptions runs only when you pass the facts that close them: `/intent-ops:run-slices {"plan": "<path>", "assumptions": "A1: <fact>"}`
+- Slices run one at a time. It does not create the branch, push, or merge
+- Before a slice closes, a red check runs the tests each commit added against the production code from before that commit. A test that passes there is reported as a warning in `HANDOFF.md` and in the result; it does not fail the slice
+- LIMITATION: the red check shows that a test can fail, not that it was written first, and in a compiled language a test of a method that did not exist yet is reported as not runnable. Use `plan-executor` when you want to watch the red-green cycles
+
 **`flow-reviewer`** — reviews a whole flow, trigger to completion, as one system:
 - Phase 1 is read-only: traces the flow, lists its invariants with sources, and reports only findings that rest on one of five grounds (execution path, violated invariant, inconsistent contract, reproducible failure, demonstrable structural flaw), each classed as proven, plausible, or unverified
 - Gate: you choose which findings to fix and settle any business-rule ambiguity; the skill never decides one
@@ -149,7 +158,7 @@ The review loops converge: a re-review checks only the previous findings and the
 
 Each authoring skill has a multi-pass reviewer. The spec and retro-spec reviewers are the plugin agents `spec-reviewer` and `retro-spec-reviewer`, dispatched before the spec reaches you; the plan reviewer is a prompt in `plan-writer`'s `references/`, used as a self-check or dispatched to a subagent for an independent read. The plan reviewer works in three passes (task and slice mechanics, cross-task coherence, coverage against the spec); the spec reviewer in four (EARS/GEARS structure, ubiquitous language, internal consistency, scope); the retro-spec reviewer targets circularity — *if the implementation were deleted, would this requirement still say what to build and why?* All three require a quoted line for every blocking finding: an objection you cannot quote is a preference, and preferences do not block.
 
-**Agents.** The reviewers and the verifier are plugin agents in `plugins/intent-ops/agents/`, dispatched by the skills: `spec-reviewer` (`spec-writer`), `retro-spec-reviewer` (`retro-spec`), `change-reviewer` (`code-reviewer`, and `task-runner` after each slice), `spec-compliance-reviewer` (`task-runner`), `ac-verifier` (both executors, at the end), and `flow-auditor` (`flow-reviewer` Phase 1). They inherit the session model and have no `Edit` or `Write` tool; a skill stops and tells you when its agent is not available.
+**Agents.** The reviewers and the verifier are plugin agents in `plugins/intent-ops/agents/`, dispatched by the skills: `spec-reviewer` (`spec-writer`), `retro-spec-reviewer` (`retro-spec`), `change-reviewer` (`code-reviewer`, and `task-runner` after each slice), `spec-compliance-reviewer` (`task-runner`), `ac-verifier` (both executors, at the end), and `flow-auditor` (`flow-reviewer` Phase 1). They have no `Edit` or `Write` tool. `slice-implementer` (`task-runner` and the `run-slices` workflow) writes the code of one slice and keeps every tool. All seven inherit the session model; a skill stops and tells you when its agent is not available.
 
 **Optional:** Atlassian MCP — only needed for Jira harvest, subtask creation, and Confluence sync. The full pipeline runs without it.
 

@@ -49,7 +49,7 @@ Derived files (8 files across 6 skills):
         <- skills/writing-plans/SKILL.md  (task scaffolding and headings)
     intent-ops/skills/task-runner/references/code-quality-reviewer-prompt.md
         <- skills/subagent-driven-development/task-reviewer-prompt.md
-    intent-ops/skills/task-runner/references/implementer-prompt.md
+    intent-ops/agents/slice-implementer.md
         <- skills/subagent-driven-development/implementer-prompt.md
     intent-ops/agents/change-reviewer.md
     intent-ops/skills/code-reviewer/references/code-reviewer-prompt.md
