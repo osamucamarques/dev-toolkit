@@ -22,7 +22,7 @@ Both executors end with a mandatory independent verifier: a fresh subagent check
 
 ## Agents
 
-The reviewers and the verifier are plugin agents, dispatched by the skills above. They inherit the session model and cannot edit files with `Edit` or `Write`.
+The reviewers and the verifier are plugin agents, dispatched by the skills above. They cannot edit files with `Edit` or `Write`. `slice-implementer` writes the code of one slice and keeps every tool. All of them inherit the session model.
 
 | Agent | Dispatched by |
 |-------|---------------|
@@ -32,6 +32,17 @@ The reviewers and the verifier are plugin agents, dispatched by the skills above
 | `spec-compliance-reviewer` | `task-runner` after each slice |
 | `ac-verifier` | `plan-executor` and `task-runner`, at the end |
 | `flow-auditor` | `flow-reviewer`, for the read-only review |
+| `slice-implementer` | `task-runner` and the `run-slices` workflow, once per slice and again for each fix |
+
+## Workflow
+
+`/intent-ops:run-slices docs/plans/<file>.md` runs the same slice loop as `task-runner` as a Claude Code workflow, with the order of the stages, the scoped re-reviews and the 3-round cap in a script (`workflows/run-slices.js`).
+
+- Per slice: implementer, a check that runs the Definition of Done and the full suite, spec compliance review, code quality review, a red check, then the boxes in PLAN.md and `HANDOFF.md`. At the end, the verifier checks every acceptance criterion.
+- It asks nothing while it runs. When a decision is yours (implementer blocked, 3 failed rounds, an acceptance criterion that cannot be verified, an open plan assumption, the default branch, a dirty tree) it stops and returns the reason. A new run resumes from the PLAN.md checkboxes.
+- The red check runs the tests each commit added against the production code from before that commit, and reports a test that passes there as a warning. It does not fail the slice.
+- Slices run one at a time. It does not create the branch, push, or merge.
+- Add the edit, test and `git` commands the agents need to your allow rules before starting, or the run pauses on each permission prompt.
 
 Every stage enforces evidence discipline. Claims about your codebase carry a `path:line` citation, unverified beliefs are recorded as labelled assumptions, and architecture decisions are presented as 2–3 options for you to choose.
 
@@ -39,7 +50,7 @@ The skills are model-invocable and chain into each other: say "spec this out", a
 
 ## What this plugin runs and connects to
 
-- **No hooks, no scripts, no settings, no MCP server of its own.** The plugin is skills and agents only. It grants no permissions: Claude asks before each action that needs one, and you decide what to allow.
+- **No hooks, no scripts, no settings, no MCP server of its own.** The plugin is skills, agents and one workflow script. It grants no permissions: Claude asks before each action that needs one, and you decide what to allow.
 - **Git and your project's test commands.** The skills ask Claude to create worktrees and branches, commit after each task, and run your tests.
 - **Push and pull request, only when you choose it.** If you pick the pull-request option in `branch-shipper`, Claude runs `git push -u origin <branch>` and `gh pr create`.
 - **Atlassian MCP (optional).** When you have the Atlassian connector configured and pass a Jira key, `spec-writer` reads the Jira issue and can publish the spec to Confluence, and `plan-writer` can create Jira subtasks. Without the connector the whole pipeline runs from your description and the codebase.

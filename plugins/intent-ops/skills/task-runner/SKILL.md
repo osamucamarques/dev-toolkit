@@ -4,7 +4,7 @@ description: 'Use this skill when the user asks to execute an approved PLAN.md w
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 2.1.0
+  version: 2.2.0
 ---
 
 # Task Runner Skill
@@ -110,7 +110,7 @@ Load `references/implementer-prompt.md`. Substitute:
   `HANDOFF.md` invariants, decisions, and lessons
 - `[Jira mapping for this slice's tasks]` — or omit if none
 
-Dispatch a general-purpose subagent. Mark the slice **in progress**.
+Dispatch the `intent-ops:slice-implementer` agent. Mark the slice **in progress**.
 
 #### Step 2.2 — Handle Implementer Status
 
@@ -228,7 +228,7 @@ Invoke the skill the user picks with the Skill tool. Do not push or merge yourse
 ## Prompt Templates
 
 In `references/`:
-- `implementer-prompt.md` — slice instructions for the implementer subagent
+- `implementer-prompt.md` — dispatch template of the `intent-ops:slice-implementer` agent
 - `spec-compliance-reviewer-prompt.md` — verify the slice matches the spec
 - `code-quality-reviewer-prompt.md` — verify the slice is well-built
 
