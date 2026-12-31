@@ -143,6 +143,7 @@ Full Spec → Plan → Execute → Ship pipeline. Works from a plain feature des
 - Asks nothing while it runs. When a decision is yours (implementer blocked, round cap reached, unverifiable acceptance criterion, open plan assumption, default branch, dirty tree) it stops and returns the reason; a new run resumes from the PLAN.md checkboxes, and a slice that already has commits but no ticks goes straight to its check and reviews
 - A plan with open assumptions runs only when you pass the facts that close them: `/intent-ops:run-slices {"plan": "<path>", "assumptions": "A1: <fact>"}`
 - Slices run one at a time. It does not create the branch, push, or merge
+- Every agent inherits the session model. `{"plan": "<path>", "mechanical_model": "haiku"}` moves the steps that only run commands and copy text (preflight, checks, slice close) to another model; the implementer, the reviewers and the verifier stay on the session model. It is off by default: in two pairs of runs on a two-slice plan it cut the cost, and in one of them the cheaper model reported a problem that was none
 - Before a slice closes, a red check runs the tests each commit added against the production code from before that commit. A test that passes there is reported as a warning in `HANDOFF.md` and in the result; it does not fail the slice
 - LIMITATION: the red check shows that a test can fail, not that it was written first, and in a compiled language a test of a method that did not exist yet is reported as not runnable. Use `plan-executor` when you want to watch the red-green cycles
 

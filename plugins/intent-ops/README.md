@@ -42,6 +42,7 @@ The reviewers and the verifier are plugin agents, dispatched by the skills above
 - It asks nothing while it runs. When a decision is yours (implementer blocked, 3 failed rounds, an acceptance criterion that cannot be verified, an open plan assumption, the default branch, a dirty tree) it stops and returns the reason. A new run resumes from the PLAN.md checkboxes.
 - The red check runs the tests each commit added against the production code from before that commit, and reports a test that passes there as a warning. It does not fail the slice.
 - Slices run one at a time. It does not create the branch, push, or merge.
+- Every agent inherits the session model. `/intent-ops:run-slices {"plan": "<path>", "mechanical_model": "haiku"}` moves the steps that only run commands and copy text (preflight, checks, slice close) to another model; the implementer, the reviewers and the verifier stay on the session model. It is off by default.
 - Add the edit, test and `git` commands the agents need to your allow rules before starting, or the run pauses on each permission prompt.
 
 Every stage enforces evidence discipline. Claims about your codebase carry a `path:line` citation, unverified beliefs are recorded as labelled assumptions, and architecture decisions are presented as 2–3 options for you to choose.
