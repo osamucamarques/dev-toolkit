@@ -16,6 +16,9 @@ export const meta = {
 const ROUND_CAP = 3 // failed rounds per slice (check or review), and verifications that still report gaps
 
 const planPath = typeof args === 'string' ? args.trim() : args && args.plan
+// Model of the steps that run commands and copy text without judging: preflight, checks, slice close.
+// Empty means the session model, like every other step.
+const mechanical = (args && typeof args === 'object' && args.mechanical_model) || undefined
 const resolved = (args && typeof args === 'object' && args.assumptions) || '' // facts that close the plan's assumptions, given by the user
 if (!planPath) {
   return { status: 'STOPPED', reason: 'NO_PLAN_PATH', detail: 'Pass the plan path, for example: /intent-ops:run-slices docs/plans/<file>.md' }
@@ -34,7 +37,7 @@ const pre = await agent(
 
 Report:
 - plan_found: whether the file exists. If it does not, fill every other field with an empty value.
-- branch (\`git rev-parse --abbrev-ref HEAD\`), default_branch (main or master, whichever exists), head_sha, and base_sha (\`git merge-base HEAD <default_branch>\`).
+- branch (\`git rev-parse --abbrev-ref HEAD\`), default_branch (the first of main, master, origin/main, origin/master that \`git rev-parse --verify\` accepts; empty when none does), head_sha, and base_sha (\`git merge-base HEAD <default_branch>\`; empty when there is no default branch).
 - tracked_changes: the lines of \`git status --porcelain\` that do not start with \`??\`.
 - spec_path as the plan header states it, made absolute (empty when absent).
 - test_command: the command that runs the full test suite, as the plan states it; when the plan states none, the one the project's CLAUDE.md or build files give (empty when neither does).
@@ -44,9 +47,9 @@ Report:
 - open_assumptions: every row of the plan's \`## Assumptions\` table whose Affects column names a task that is not ticked, as "<id>: <assumption> (affects: <tasks>)".
 - slices: every \`## Slice N\` section in plan order with number, name, done (its "Slice N done" box is ticked), text (the whole section verbatim: Delivers line, Definition of Done and every task), dod_command (the command of its Definition of Done) and tasks (number, title, done).
 - started_slice_base: when the first slice that is not ticked already has commits for its tasks (work that stopped before the slice was closed), the sha of the commit just before the first of them; otherwise an empty string.
-- discrepancies: every ticked task with no matching commit in \`git log\`. Commits of a task that is not ticked are not a discrepancy.`,
+- discrepancies: one entry per ticked task that has no matching commit in \`git log\`, and nothing else. Commits of a task that is not ticked are not a discrepancy. When no task is ticked, or every ticked task has its commit, this list is empty: put no note, doubt or observation about anything else in it.`,
   {
-    label: 'preflight',
+    model: mechanical, label: 'preflight',
     schema: {
       type: 'object',
       properties: {
@@ -71,6 +74,7 @@ Report:
 )
 if (!pre) return stop('PREFLIGHT_FAILED', 'The preflight agent returned nothing.')
 if (!pre.plan_found) return stop('PLAN_NOT_FOUND', `No plan at ${planPath}.`)
+if (!pre.base_sha) return stop('NO_BASE_COMMIT', 'No main or master branch was found, locally or on origin, so the commit this branch started from is unknown. Fetch or create the default branch, then run again.')
 if (pre.branch === pre.default_branch || pre.branch === 'main' || pre.branch === 'master') {
   return stop('ON_DEFAULT_BRANCH', `The session is on ${pre.branch}. Create the feature branch or worktree first (intent-ops:worktree-setup), then run again.`)
 }
@@ -157,8 +161,8 @@ ${resolved ? `\n### Assumptions of the plan, resolved by the user\n${resolved}\n
 2. List the commits of \`git log --oneline ${sliceBase}..HEAD\`.
 3. Run \`git status --porcelain\`.
 
-Report dod_passed (every command above exited 0 and its tests passed), dod_summary (the summary line each one printed, verbatim), commits ("<sha> <message>" each), head_sha (\`git rev-parse HEAD\`), and problems: a command failing, a task of the slice with no commit of its own, uncommitted changes in tracked files, or source files left untracked. The tasks of the slice: ${slice.tasks.map((t) => `Task ${t.number} (${t.title})`).join('; ')}.`,
-      { label: `${id}: check (${attempt})`, schema: CHECK_SCHEMA },
+Report dod_passed (every command above exited 0 and its tests passed), dod_summary (the summary line each one printed, verbatim), commits ("<sha> <message>" each), head_sha (\`git rev-parse HEAD\`), and problems. A problem is one of these four and nothing else: a command above failing, a task of the slice with no commit of its own, uncommitted changes in tracked files, or source files left untracked. Boxes not yet ticked in the plan are expected at this point and are not a problem. When none of the four applies the list is empty: put no note, doubt or thing you did not check in it. The tasks of the slice: ${slice.tasks.map((t) => `Task ${t.number} (${t.title})`).join('; ')}.`,
+      { model: mechanical, label: `${id}: check (${attempt})`, schema: CHECK_SCHEMA },
     )
     if (!check) return stop('CHECK_FAILED', `The check of ${id} returned nothing.`, { slice: slice.number, closed })
     const fail = (stage, text) => {
@@ -250,7 +254,7 @@ For each commit of \`git log --reverse --format=%H ${sliceBase}..HEAD\` that add
 
 Report one entry per added test: commit (short sha), test (its name), result, and detail (the failure line, or why it could not run). The result is FAILS_WITHOUT_CODE when the test runs and fails because the behavior is missing (a failed assertion, or the method or class it exercises does not exist yet), PASSES_WITHOUT_CODE when the test passes against the older code, and COULD_NOT_RUN when the test could not be run at all, such as a build that does not compile or a broken setup.`,
       {
-        label: `${id}: red check`,
+        model: mechanical, label: `${id}: red check`,
         schema: {
           type: 'object',
           properties: { tests: { type: 'array', items: { type: 'object', properties: { commit: STR, test: STR, result: { type: 'string', enum: ['FAILS_WITHOUT_CODE', 'PASSES_WITHOUT_CODE', 'COULD_NOT_RUN'] }, detail: STR }, required: ['commit', 'test', 'result', 'detail'] } } },
@@ -278,7 +282,7 @@ Report one entry per added test: commit (short sha), test (its name), result, an
    - "## Next step": ${next ? `run the workflow again or let it continue with Slice ${next.number}` : 'independent verification of the acceptance criteria'}
 
 Report head_sha (\`git rev-parse HEAD\`) and ticked (whether every box above is now ticked in the file).`,
-      { label: `${id}: close`, schema: { type: 'object', properties: { head_sha: STR, ticked: BOOL }, required: ['head_sha', 'ticked'] } },
+      { model: mechanical, label: `${id}: close`, schema: { type: 'object', properties: { head_sha: STR, ticked: BOOL }, required: ['head_sha', 'ticked'] } },
     )
     if (!close || !close.ticked) return stop('CLOSE_FAILED', `${id} passed its reviews but its boxes were not ticked in the plan. Tick them by hand, then run again.`, { slice: slice.number, closed })
     head = close.head_sha
@@ -293,7 +297,7 @@ if (!pre.test_command) return stop('NO_TEST_COMMAND', 'Every slice is closed, bu
 if (!pre.spec_path) return stop('NO_SPEC_PATH', 'Every slice is closed, but the plan header names no spec, so the acceptance criteria cannot be verified.', { closed })
 const treeState = (label) =>
   agent('Run `git rev-parse HEAD` and `git diff HEAD | git hash-object --stdin`. Report both outputs. Change nothing.', {
-    label, effort: 'low', schema: { type: 'object', properties: { head: STR, diff_hash: STR }, required: ['head', 'diff_hash'] },
+    model: mechanical, label, effort: 'low', schema: { type: 'object', properties: { head: STR, diff_hash: STR }, required: ['head', 'diff_hash'] },
   })
 let previousGaps = 'None'
 let verdict = null
@@ -356,7 +360,7 @@ ${previousGaps}`,
 
 const finish = await agent(
   `Update HANDOFF.md at the root of the working tree (never commit it): set "## Position" to "all slices closed; acceptance criteria verified: ${verdict.verdict} (${verdict.test_summary})" and "## Next step" to "the user chooses intent-ops:flow-reviewer or intent-ops:branch-shipper". Touch nothing else. Report head_sha (\`git rev-parse HEAD\`).`,
-  { label: 'record the verdict', effort: 'low', schema: { type: 'object', properties: { head_sha: STR }, required: ['head_sha'] } },
+  { model: mechanical, label: 'record the verdict', effort: 'low', schema: { type: 'object', properties: { head_sha: STR }, required: ['head_sha'] } },
 )
 return {
   status: 'COMPLETE',
