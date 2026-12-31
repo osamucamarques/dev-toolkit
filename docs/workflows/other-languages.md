@@ -148,6 +148,8 @@ After spec approval, run `plan-writer` with the saved spec path:
 
 `intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
 
+The reviews and the final verification run in plugin agents (`spec-reviewer`, `retro-spec-reviewer`, `change-reviewer`, `spec-compliance-reviewer`, `ac-verifier`, `flow-auditor`). They inherit the session model and have no `Edit` or `Write` tool.
+
 ### Step 3b (optional): Review the Flow End to End
 
 ```
@@ -241,8 +243,8 @@ Update the docs for the new UserService
 | Write a spec (Jira key optional) | `/intent-ops:spec-writer PROJ-1234` |
 | Write spec from existing code | `/intent-ops:retro-spec PROJ-1234` |
 | Write the implementation plan | `/intent-ops:plan-writer <spec-path>` |
-| Execute with subagents (recommended) | `/intent-ops:task-runner` |
-| Execute inline | `/intent-ops:plan-executor` |
+| Execute the plan (single loop, recommended) | `/intent-ops:plan-executor` |
+| Execute with one subagent per slice | `/intent-ops:task-runner` |
 | Review a flow end to end | `/intent-ops:flow-reviewer` |
 | Commit with Jira prefix | `/commit` |
 | Ship / create PR | `/intent-ops:branch-shipper` |
