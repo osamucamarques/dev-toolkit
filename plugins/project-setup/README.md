@@ -14,8 +14,8 @@ Language-agnostic workspace tools for Claude Code: map a codebase into a knowled
 | Component | Type | What it does |
 |-----------|------|--------------|
 | `codebase-mapping` | skill | Writes 7 Markdown files in `docs/codebase/` (stack, architecture, conventions, structure, testing, integrations, concerns) and a Document Map in `CLAUDE.md` |
-| `docs-writer` | skill | Writes and edits Markdown documentation following the project style guide |
-| `/claude-init` | command | Creates `CLAUDE.md` from a template or syncs an existing one, merges each installed plugin's settings, and copies plugin rules into `.claude/rules/` |
+| `docs-writer` | skill | Writes and edits Markdown documentation following the project style guide, with an editing pass that cuts sentences carrying no fact |
+| `/claude-init` | command | Creates `CLAUDE.md` from a template or syncs an existing one, merges each installed plugin's settings (its own turn off the agent credit line in commits and pull requests), and copies plugin rules into `.claude/rules/` |
 | `/commit` | command | Generates a conventional commit message, optionally prefixed with a Jira issue ID, and creates the commit |
 
 The `CLAUDE.md` that `/claude-init` writes includes Compaction Survival, Change Discipline, and Evidence Discipline sections, synced idempotently on later runs.

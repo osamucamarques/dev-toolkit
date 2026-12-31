@@ -15,7 +15,7 @@ The three code skills are meant to be used together when writing or changing Jav
 
 ## Rule
 
-`rules/code-standard.md` summarizes the Definition of Done, the testing checklist, and the contract requirements (idempotency and backward compatibility). The rule and the `CLAUDE.md` section template are optional extras, and the skills work without them. Claude Code does not load them from the plugin; if you want them in a project, copy them into `.claude/rules/` and `CLAUDE.md` yourself, where the rule then loads for `src/**/*.java` files.
+`rules/code-standard.md` summarizes the Definition of Done, the rules for code comments, six concrete performance checks, the testing checklist, and the contract requirements (idempotency and backward compatibility). The rule and the `CLAUDE.md` section template are optional extras, and the skills work without them. Claude Code does not load them from the plugin; if you want them in a project, copy them into `.claude/rules/` and `CLAUDE.md` yourself, where the rule then loads for `src/**/*.java` files.
 
 ## What this plugin runs and connects to
 
