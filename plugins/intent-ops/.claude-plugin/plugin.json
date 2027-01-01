@@ -1,7 +1,7 @@
 {
   "name": "intent-ops",
-  "version": "4.6.0",
-  "description": "Spec → Plan → Execute → Ship pipeline for Claude Code. Writes a SPEC.md from a plain description or an optional Jira ticket, turns it into a plan of vertical slices made of test-first tasks, executes it with progress saved in HANDOFF.md, PLAN.md checkboxes and commits so work can resume from disk after a context compaction, and ends with an independent check of every acceptance criterion. The reviewers and the verifier are plugin agents without Edit or Write tools, and the implementer of a slice is the slice-implementer agent. The run-slices workflow executes the slices of an approved plan with the stage order, the re-reviews and the round cap in code. Every stage waits for your explicit approval.",
+  "version": "4.7.0",
+  "description": "Spec → Plan → Execute → Ship pipeline for Claude Code. Writes a SPEC.md from a plain description or an optional Jira ticket, turns it into a plan of vertical slices made of test-first tasks, executes it with progress saved in HANDOFF.md, PLAN.md checkboxes and commits so work can resume from disk after a context compaction, and ends with an independent check of every acceptance criterion. The reviewers and the verifier are plugin agents without Edit or Write tools, the readers of plan-writer (codebase-researcher, impact-analyst) and the release-checker of branch-shipper are plugin agents without Edit or Write tools too, and the implementer of a slice is the slice-implementer agent. The run-slices workflow executes the slices of an approved plan with the stage order, the re-reviews and the round cap in code. Every stage waits for your explicit approval.",
   "author": {
     "name": "Samuel Marques"
   }

@@ -147,7 +147,7 @@ After plan approval, choose your execution mode:
 
 `intent-ops:task-runner` dispatches one fresh implementer subagent per slice (never per task), carrying the lessons recorded in `HANDOFF.md`, then runs spec compliance and code quality reviews on the slice before advancing. It ends with the same mandatory verifier. Use it when the main window is degrading or costly, or with a weaker model that needs a narrower scope — `plan-executor` can hand the remaining slices to it mid-execution.
 
-The reviews and the final verification run in plugin agents (`spec-reviewer`, `retro-spec-reviewer`, `change-reviewer`, `spec-compliance-reviewer`, `ac-verifier`, `flow-auditor`). They have no `Edit` or `Write` tool. The implementer of a slice is the agent `slice-implementer`. All of them inherit the session model.
+The reviews and the final verification run in plugin agents (`spec-reviewer`, `retro-spec-reviewer`, `change-reviewer`, `spec-compliance-reviewer`, `ac-verifier`, `flow-auditor`), and so do the reading `plan-writer` needs (`codebase-researcher`, `impact-analyst`) and the release checks `branch-shipper` runs before it offers to merge or open a PR (`release-checker`). They have no `Edit` or `Write` tool. The implementer of a slice is the agent `slice-implementer`. All of them inherit the session model.
 
 ```
 /intent-ops:run-slices docs/plans/<plan-file>.md
