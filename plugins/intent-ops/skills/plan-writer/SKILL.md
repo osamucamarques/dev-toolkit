@@ -4,7 +4,7 @@ description: 'Use this skill when the user wants an implementation plan written 
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 3.2.0
+  version: 3.3.0
   derived_from: 'obra/superpowers — writing-plans'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md'
 ---
@@ -159,7 +159,37 @@ contracts happen: each individual decision looks reasonable, but no one asked wh
 outside the files being changed.
 
 Before any architecture question or file-level decision, answer these four questions from the
-codebase and the spec's context map — asking the user only what cannot be determined by reading:
+codebase and the spec's context map — asking the user only what cannot be determined by reading.
+
+**Dispatch the reading.** The analysis is done by the `intent-ops:impact-analyst` agent, so the
+files it reads do not fill this window. Dispatch it in the same message as the
+`intent-ops:codebase-researcher` of Phase 0.7; the two do not depend on each other.
+
+**When not to dispatch.** If the code this spec touches is about ten files or fewer, read it
+yourself in both phases: two agents cost more than that reading. Say which you did.
+
+The dispatch:
+
+```
+Agent tool:
+  subagent_type: "intent-ops:impact-analyst"
+  description: "Impact analysis"
+  prompt: |
+    SPEC_PATH: [absolute path of the spec]
+    ENTRY_POINTS: [what Phase 1 identified as touched, or None]
+    RELATED_REPOS: [directories of other repositories the user named; omit to search the sibling directories of this repository]
+```
+
+The agent searches other repositories for consumers of what the change touches, because a
+consumer is often not in this one. Reading outside the working directory may ask the user for
+permission; tell them why before dispatching.
+
+The agent returns the table below with its evidence, the options for protecting each contract
+or rule at risk, and the questions only the user can answer. Read the result critically: open
+the cited line of any row that a decision will rest on. If the agent type is not available in
+the session, do the analysis yourself under the same rules.
+
+The four questions:
 
 | Question | What to look for |
 |----------|------------------|
@@ -192,7 +222,28 @@ the plan's `## Impact Analysis` section (see `references/plan-template.md`).
 
 ### Phase 0.7 — Codebase Pre-Read
 
-Before asking any architecture questions, read the codebase:
+Before asking any architecture questions, get the codebase read.
+
+**Dispatch the reading.** Write the questions you need answered (the Phase 2 question bank,
+cut down to what this spec makes relevant, plus anything Phase 1 left open) and dispatch the
+`intent-ops:codebase-researcher` agent with them, in the same message as the impact analyst:
+
+```
+Agent tool:
+  subagent_type: "intent-ops:codebase-researcher"
+  description: "Codebase pre-read"
+  prompt: |
+    SPEC_PATH: [absolute path of the spec]
+    QUESTIONS:
+    1. [e.g. Which class is the entry point for confirming a reservation?]
+    2. [e.g. Which test framework and base classes do integration tests of this context use?]
+```
+
+It returns a Verified table (answer and `path:line`), an Unverified table (why, and what would
+close it) and facts found on the way. Those are the two lists of step 3 below. Open the cited
+line before a Verified answer becomes an architecture decision. If the agent type is not
+available in the session, or the code is small enough to read here (Phase 1.5), do the reading
+yourself:
 
 1. Identify the most relevant files for this spec: controllers, services, repositories, domain classes, and existing tests in the relevant bounded context.
 2. Internally answer as many Architecture Interview questions (Phase 2 question bank) as possible from direct reading — entry point, persistence layer, test framework, existing patterns.

@@ -4,7 +4,7 @@ description: 'Use this skill when implementation is done and the developer wants
 license: MIT
 metadata:
   author: Samuel Marques
-  version: 1.1.1
+  version: 1.2.0
   derived_from: 'obra/superpowers — finishing-a-development-branch'
   source_url: 'https://github.com/obra/superpowers/blob/main/skills/finishing-a-development-branch/SKILL.md'
 ---
@@ -87,6 +87,40 @@ git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 
 ---
 
+### Phase 1.5 — Release Checks
+
+The tests say the code works. They do not say what happens when it meets data that already
+exists, callers that were not changed, or an environment without a new setting. Dispatch the
+`intent-ops:release-checker` agent before presenting any option:
+
+```
+Agent tool:
+  subagent_type: "intent-ops:release-checker"
+  description: "Release checks"
+  prompt: |
+    BASE_SHA: [the merge base from Phase 1]
+    HEAD_SHA: [git rev-parse HEAD]
+    PLAN_PATH: [the plan this branch executed, from HANDOFF.md or the user; None if there is none]
+    SPEC_PATH: [its spec; None if there is none]
+    RELATED_REPOS: [directories of other repositories the user named; omit to search the sibling directories of this repository]
+```
+
+The agent searches other repositories for consumers of a changed contract. Reading outside the
+working directory may ask the user for permission.
+
+If the agent type `intent-ops:release-checker` is not available in the session, say so and go
+on to Phase 2 without release checks; do not replace it with a review from memory.
+
+- **READY** → say so in one line and continue to Phase 2.
+- **RISKS FOUND** → show the table rows marked RISK, with their evidence, and what the agent
+  says only a person can confirm. Then continue to Phase 2: the risks do not block, the user
+  decides. Do not fix anything here; a fix is new work for the executor, followed by a new
+  check.
+
+Skip this phase when the user asked to discard the work.
+
+---
+
 ### Phase 2 — Option Presentation
 
 **Normal repo or named-branch worktree — present exactly these 4 options:**
@@ -145,6 +179,9 @@ git push -u origin <feature-branch>
 gh pr create --title "<title>" --body "$(cat <<'EOF'
 ## Summary
 - [2-3 bullets describing what changed]
+
+## Release checks
+- [the verdict of Phase 1.5; each RISK row with its evidence, and what a person must confirm; omit the section when the checks did not run]
 
 ## Test Plan
 - [ ] [verification steps]

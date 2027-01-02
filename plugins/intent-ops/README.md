@@ -22,7 +22,7 @@ Both executors end with a mandatory independent verifier: a fresh subagent check
 
 ## Agents
 
-The reviewers and the verifier are plugin agents, dispatched by the skills above. They cannot edit files with `Edit` or `Write`. `slice-implementer` writes the code of one slice and keeps every tool. `step-runner` has six tools and a short prompt, so each mechanical step of the workflow starts with about a third of the context of a general-purpose agent. All of them inherit the session model.
+The reviewers, the verifier, the two readers of `plan-writer` and the release checker are plugin agents, dispatched by the skills above. They cannot edit files with `Edit` or `Write`. `slice-implementer` writes the code of one slice and keeps every tool. `step-runner` has six tools and a short prompt, so each mechanical step of the workflow starts with about a third of the context of a general-purpose agent. All of them inherit the session model.
 
 | Agent | Dispatched by |
 |-------|---------------|
@@ -32,6 +32,9 @@ The reviewers and the verifier are plugin agents, dispatched by the skills above
 | `spec-compliance-reviewer` | `task-runner` after each slice |
 | `ac-verifier` | `plan-executor` and `task-runner`, at the end |
 | `flow-auditor` | `flow-reviewer`, for the read-only review |
+| `codebase-researcher` | `plan-writer`, for the codebase pre-read: answers with `path:line` or says what it could not verify |
+| `impact-analyst` | `plan-writer`, for the impact analysis; it also searches the sibling repositories of the workspace for consumers of what the change touches |
+| `release-checker` | `branch-shipper`, after the tests pass: data migrations, contracts consumed in this and other repositories, configuration, the deploy risks the plan listed, unfinished work and rollback |
 | `slice-implementer` | `task-runner` and the `run-slices` workflow, once per slice and again for each fix |
 | `step-runner` | the `run-slices` workflow, for the steps that only run commands and edit the plan and `HANDOFF.md` |
 
