@@ -6,6 +6,8 @@ export const meta = {
     { title: 'Preflight', detail: 'read the plan, the branch and what is already done' },
     { title: 'Slices', detail: 'one slice at a time: implement, check, spec compliance, code quality, close' },
     { title: 'Verify', detail: 'independent check of every acceptance criterion' },
+    { title: 'Release check', detail: 'what can go wrong at release; it warns and does not block' },
+    { title: 'Record', detail: 'what the run measured, written to a local file outside the repository' },
   ],
 }
 
@@ -21,6 +23,8 @@ const planPath = typeof args === 'string' ? args.trim() : args && args.plan
 const mechanical = (args && typeof args === 'object' && args.mechanical_model) || undefined
 const STEP = 'intent-ops:step-runner' // those steps run in an agent with a short prompt and few tools
 const resolved = (args && typeof args === 'object' && args.assumptions) || '' // facts that close the plan's assumptions, given by the user
+// Where the delivery record goes. Never inside the repository: the default is under the user's home.
+const recordsDir = (args && typeof args === 'object' && args.records_dir) || '~/.claude/intent-ops/deliveries'
 if (!planPath) {
   return { status: 'STOPPED', reason: 'NO_PLAN_PATH', detail: 'Pass the plan path, for example: /intent-ops:run-slices docs/plans/<file>.md' }
 }
@@ -32,6 +36,13 @@ const STR = { type: 'string' }
 const BOOL = { type: 'boolean' }
 const LIST = { type: 'array', items: STR }
 
+// What the run measured and what its agents said, for the trace written at the end.
+// Keep HARNESS_VERSION equal to the plugin version: a trace is compared with the ones of the same version.
+const HARNESS_VERSION = '4.8.0'
+const stats = { pre: null, failed_rounds: { check: 0, 'spec compliance': 0, 'code quality': 0 }, verifications: 0, events: [], notes: null, red: null }
+
+// The run itself. Its body is not indented, so the prompts inside keep their text.
+const run = async () => {
 phase('Preflight')
 const pre = await agent(
   `Read the plan at \`${planPath}\` and the state of this git working tree. Change nothing.
@@ -87,6 +98,7 @@ if (pre.open_assumptions.length && !resolved) {
 }
 
 const remaining = pre.slices.filter((s) => !s.done)
+stats.pre = pre // from here on the run leaves a record
 log(`${pre.slices.length - remaining.length} of ${pre.slices.length} slices already done on ${pre.branch}`)
 
 const IMPLEMENTER_SCHEMA = {
@@ -110,9 +122,11 @@ const CHECK_SCHEMA = {
 const FINDINGS = { type: 'array', items: { type: 'object', properties: { severity: { type: 'string', enum: ['Critical', 'Important', 'Minor'], description: 'Minor only for a note that must not block' }, finding: STR, location: STR }, required: ['severity', 'finding', 'location'] } }
 
 const record = { decisions: [], lessons: [], assumptions: [], concerns: [] }
+stats.notes = record
 let head = pre.head_sha
 const closed = []
 const redWarnings = [] // tests that did not fail against the code from before their commit
+stats.red = redWarnings
 
 phase('Slices')
 for (const slice of remaining) {
@@ -168,6 +182,8 @@ Report dod_passed (every command above exited 0 and its tests passed), dod_summa
     if (!check) return stop('CHECK_FAILED', `The check of ${id} returned nothing.`, { slice: slice.number, closed })
     const fail = (stage, text) => {
       rounds += 1
+      stats.failed_rounds[stage] += 1
+      stats.events.push({ kind: 'failed_round', slice: slice.number, round: rounds, stage, text })
       log(`${id}: ${stage} failed, round ${rounds} of ${ROUND_CAP}`)
       fix = text
     }
@@ -303,6 +319,7 @@ const treeState = (label) =>
 let previousGaps = 'None'
 let verdict = null
 for (let round = 1; round <= ROUND_CAP; round += 1) {
+  stats.verifications = round
   const before = await treeState(`tree before verification ${round}`)
   verdict = await agent(
     `SPEC_PATH: ${pre.spec_path}
@@ -335,6 +352,7 @@ PREVIOUS_GAPS: ${previousGaps}`,
   const gaps = verdict.criteria.filter((c) => c.verdict === 'GAP')
   if (verdict.verdict === 'ALL PROVEN' && !gaps.length) break
   previousGaps = bullets(gaps.map((g) => `${g.ac}: ${g.detail}`))
+  stats.events.push({ kind: 'verification_gaps', round, stage: 'verification', text: previousGaps })
   if (round === ROUND_CAP) return stop('ROUND_CAP', `The verification still reports gaps after ${ROUND_CAP} rounds. Fix further, accept the gaps as deviations recorded in SPEC §12, or revise the plan.`, { stage: 'verification', gaps, closed })
   log(`verification ${round}: ${gaps.length} gap(s), dispatching a fix`)
   const fixer = await agent(
@@ -373,4 +391,101 @@ return {
   unconfirmed: record.assumptions.concat(record.concerns),
   test_first_warnings: redWarnings,
   next: 'Nothing was pushed or merged. Ask the user whether to run intent-ops:flow-reviewer first or go straight to intent-ops:branch-shipper.',
+}
+}
+
+const result = await run()
+if (!stats.pre) return result // stopped before any slice: nothing to measure
+const pre = stats.pre
+const closed = result.closed || []
+const headNow = result.head_sha || (closed.length ? closed[closed.length - 1].head_sha : pre.head_sha)
+
+// Warning only: the risks are reported and the user decides. A stopped run is not checked.
+let release = null
+if (result.status === 'COMPLETE') {
+  phase('Release check')
+  release = await agent(
+    `BASE_SHA: ${pre.base_sha}
+HEAD_SHA: ${headNow}
+PLAN_PATH: ${pre.plan_path}
+SPEC_PATH: ${pre.spec_path}
+
+Report verdict, risks (one entry per row whose result is RISK: check, what fails, evidence), not_verified (what only a person can confirm) and report (your full report).`,
+    {
+      agentType: 'intent-ops:release-checker', label: 'release check',
+      schema: {
+        type: 'object',
+        properties: {
+          verdict: { type: 'string', enum: ['READY', 'RISKS FOUND'] },
+          risks: { type: 'array', items: { type: 'object', properties: { check: STR, what_fails: STR, evidence: STR }, required: ['check', 'what_fails', 'evidence'] } },
+          not_verified: LIST,
+          report: STR,
+        },
+        required: ['verdict', 'risks', 'not_verified', 'report'],
+      },
+    },
+  )
+  if (release) log(`release check: ${release.verdict}, ${release.risks.length} risk(s)`)
+}
+
+phase('Record')
+const count = (v) => (result.criteria || []).filter((c) => c.verdict === v).length
+const note = (kind) => (text) => ({ kind, text })
+const trace = {
+  schema: 1,
+  harness_version: HARNESS_VERSION,
+  plan: pre.plan_path,
+  spec: pre.spec_path,
+  branch: pre.branch,
+  base_sha: pre.base_sha,
+  head_sha: headNow,
+  status: result.status,
+  stop_reason: result.reason || null,
+  stop_stage: result.stage || null,
+  stop_detail: result.status === 'STOPPED' ? result.detail : null,
+  slices_in_plan: pre.slices.length,
+  slices_done_before_run: pre.slices.filter((s) => s.done).length,
+  slices_closed: closed.map((c) => ({ slice: c.slice, failed_rounds: c.failed_rounds })),
+  failed_rounds: stats.failed_rounds,
+  verifications: stats.verifications,
+  verdict: result.verdict || null,
+  criteria: result.criteria ? { proven: count('PROVEN'), gap: count('GAP'), unverifiable: count('UNVERIFIABLE') } : null,
+  test_first_warnings: stats.red.length,
+  release_check: release ? { verdict: release.verdict, risks: release.risks.length } : null,
+  mechanical_model: mechanical || null,
+  // What the agents said, in the order it happened: the text an analysis needs.
+  events: stats.events.concat(
+    stats.red.map(note('test_first_warning')),
+    stats.notes.assumptions.map(note('assumption')),
+    stats.notes.concerns.map(note('concern')),
+    release ? release.risks.map((r) => ({ kind: 'release_risk', text: `${r.check}: ${r.what_fails} — ${r.evidence}` })) : [],
+  ),
+}
+// LIMITATION: the trace holds no token or cost figure and not the full transcript of each agent,
+// because the script cannot read the run transcripts — revisit when a workflow can read its own usage.
+const traceText = JSON.stringify(trace, null, 2)
+const written = await agent(
+  `Write the trace of this run to a file outside the repository. Change nothing in the repository.
+
+1. \`git rev-parse --show-toplevel\`: the repository name is the last component of the path it prints.
+2. \`date -u +%Y%m%dT%H%M%SZ\`: the stamp.
+3. \`mkdir -p ${recordsDir}/<repository name>\`
+4. Write \`${recordsDir}/<repository name>/<stamp>.json\` holding exactly the JSON between the two marker lines below: every character, nothing added, nothing reworded.
+5. \`wc -m <the file>\`
+
+-----BEGIN TRACE-----
+${traceText}
+-----END TRACE-----
+
+Report path (the absolute path of the file) and chars (the number wc printed).`,
+  { agentType: STEP, model: mechanical, label: 'delivery record', effort: 'low', schema: { type: 'object', properties: { path: STR, chars: { type: 'number' } }, required: ['path', 'chars'] } },
+)
+// A copy that lost or gained text is reported, not trusted: one trailing newline is the only difference allowed.
+const intact = Boolean(written) && (written.chars === traceText.length || written.chars === traceText.length + 1)
+if (written && !intact) log(`the trace at ${written.path} has ${written.chars} characters, ${traceText.length} expected: do not use it`)
+return {
+  ...result,
+  release_check: release ? { verdict: release.verdict, risks: release.risks, not_verified: release.not_verified, report: release.report } : null,
+  record_path: intact ? written.path : null,
+  ...(release && release.risks.length ? { next: 'Nothing was pushed or merged. Show the user the release risks first; they decide what to fix. Then ask whether to run intent-ops:flow-reviewer or go straight to intent-ops:branch-shipper.' } : {}),
 }

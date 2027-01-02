@@ -37,17 +37,28 @@ The reviewers, the verifier, the two readers of `plan-writer` and the release ch
 | `release-checker` | `branch-shipper`, after the tests pass: data migrations, contracts consumed in this and other repositories, configuration, the deploy risks the plan listed, unfinished work and rollback |
 | `slice-implementer` | `task-runner` and the `run-slices` workflow, once per slice and again for each fix |
 | `step-runner` | the `run-slices` workflow, for the steps that only run commands and edit the plan and `HANDOFF.md` |
+| `trace-analyst` | the `analyze-traces` workflow, to find the failures that repeat across runs |
 
-## Workflow
+## Workflows
 
 `/intent-ops:run-slices docs/plans/<file>.md` runs the same slice loop as `task-runner` as a Claude Code workflow, with the order of the stages, the scoped re-reviews and the 3-round cap in a script (`workflows/run-slices.js`).
 
 - Per slice: implementer, a check that runs the Definition of Done and the full suite, spec compliance review, code quality review, a red check, then the boxes in PLAN.md and `HANDOFF.md`. At the end, the verifier checks every acceptance criterion.
 - It asks nothing while it runs. When a decision is yours (implementer blocked, 3 failed rounds, an acceptance criterion that cannot be verified, an open plan assumption, the default branch, a dirty tree) it stops and returns the reason. A new run resumes from the PLAN.md checkboxes.
 - The red check runs the tests each commit added against the production code from before that commit, and reports a test that passes there as a warning. It does not fail the slice.
+- After the verification, `release-checker` reads the whole branch. Its risks come back in the result and do not block: you decide what to fix.
+- Every run that reaches the slices, complete or stopped, writes a trace to `~/.claude/intent-ops/deliveries/<repository>/<UTC time>.json`: what the run measured (slices closed, failed rounds per stage, verifications, acceptance criteria proven, the reason of a stop) and what its agents said (the findings of each failed round, verification gaps, test-first warnings, the implementer's assumptions and concerns, release risks). `{"plan": "<path>", "records_dir": "<directory>"}` puts it elsewhere.
 - Slices run one at a time. It does not create the branch, push, or merge.
 - Every agent inherits the session model. `/intent-ops:run-slices {"plan": "<path>", "mechanical_model": "haiku"}` moves the steps that only run commands and copy text (preflight, checks, slice close) to another model; the implementer, the reviewers and the verifier stay on the session model. It is off by default.
 - Add the edit, test and `git` commands the agents need to your allow rules before starting, or the run pauses on each permission prompt.
+
+`/intent-ops:analyze-traces` learns from the traces of a repository (`workflows/analyze-traces.js`).
+
+- It stops unless the repository has at least 10 traces from at least 2 plans (`{"min_traces": <n>}` changes the first number). The count is code, not an instruction.
+- Five `trace-analyst` agents read the traces in parallel, one per kind of failure: spec compliance, code quality, check and verification, tests and release, stops and assumptions.
+- A failure counts as a pattern only when it shows in at least 3 traces of at least 2 plans. The script counts this from the trace files, not from what the reader claims.
+- One agent turns the patterns into proposals: the text to add to your project rules, a change in how specs and plans are written, or a suggestion for an agent or skill of this plugin.
+- It edits nothing. You approve each proposal before anything changes.
 
 Every stage enforces evidence discipline. Claims about your codebase carry a `path:line` citation, unverified beliefs are recorded as labelled assumptions, and architecture decisions are presented as 2–3 options for you to choose.
 
@@ -55,7 +66,8 @@ The skills are model-invocable and chain into each other: say "spec this out", a
 
 ## What this plugin runs and connects to
 
-- **No hooks, no scripts, no settings, no MCP server of its own.** The plugin is skills, agents and one workflow script. It grants no permissions: Claude asks before each action that needs one, and you decide what to allow.
+- **No hooks, no scripts, no settings, no MCP server of its own.** The plugin is skills, agents and two workflow scripts. It grants no permissions: Claude asks before each action that needs one, and you decide what to allow.
+- **One file per workflow run, on your machine.** `run-slices` writes a trace of each run under `~/.claude/intent-ops/deliveries/`, outside your repository. It holds what the reviewers, the verifier and the implementer said about your code, with file paths. Nothing sends it anywhere; delete the directory to remove the traces.
 - **Git and your project's test commands.** The skills ask Claude to create worktrees and branches, commit after each task, and run your tests.
 - **Push and pull request, only when you choose it.** If you pick the pull-request option in `branch-shipper`, Claude runs `git push -u origin <branch>` and `gh pr create`.
 - **Atlassian MCP (optional).** When you have the Atlassian connector configured and pass a Jira key, `spec-writer` reads the Jira issue and can publish the spec to Confluence, and `plan-writer` can create Jira subtasks. Without the connector the whole pipeline runs from your description and the codebase.
